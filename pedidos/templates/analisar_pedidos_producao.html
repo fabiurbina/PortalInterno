@@ -1,0 +1,1253 @@
+
+{% load static %}
+
+<style>
+.production-page {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #26364a;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px;
+    font-size: 14px;
+}
+
+.production-page * {
+    box-sizing: border-box;
+}
+
+.production-page .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.production-page .eyebrow {
+    color: #718096;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.production-page h2 {
+    color: #173b63;
+    font-size: 25px;
+    font-weight: 750;
+    margin: 5px 0;
+}
+
+.production-page .subtitle,
+.production-page .description {
+    color: #718096;
+    font-size: 12px;
+}
+
+.production-page .card-section {
+    background: #fff;
+    border: 1px solid #e4eaf0;
+    border-radius: 11px;
+    padding: 20px;
+    margin-bottom: 17px;
+    box-shadow: 0 2px 8px rgba(20, 45, 70, .035);
+}
+
+.production-page .section-title {
+    color: #173b63;
+    font-size: 15px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.production-page .step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    background: #eaf1f8;
+    color: #173b63;
+    border-radius: 7px;
+    font-size: 11px;
+    margin-right: 7px;
+}
+
+.production-page .description {
+    margin-bottom: 17px;
+}
+
+.production-page .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.production-page .mode-option {
+    display: block;
+    cursor: pointer;
+    margin: 0;
+}
+
+.production-page .mode-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.production-page .mode-box {
+    border: 1.5px solid #e1e7ee;
+    border-radius: 10px;
+    padding: 17px;
+    min-height: 150px;
+    transition: .2s;
+    background: #fff;
+}
+
+.production-page .mode-option input:checked + .mode-box {
+    border-color: #269565;
+    background: #f5fbf7;
+    box-shadow: 0 0 0 2px rgba(38,149,101,.08);
+}
+
+.production-page .mode-icon {
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.production-page .mode-box h4 {
+    color: #243b53;
+    font-size: 14px;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+.production-page .mode-box p {
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+}
+
+.production-page .mode-tag {
+    display: inline-block;
+    background: #e4f4eb;
+    color: #26734e;
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.production-page .hidden {
+    display: none !important;
+}
+
+.production-page .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.production-page .form-control {
+    width: 100%;
+    max-width: 330px;
+    padding: 9px 11px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    font-size: 13px;
+    min-height: 38px;
+}
+
+.production-page .rule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.production-page .rule-row:last-child {
+    border-bottom: 0;
+}
+
+.production-page .rule-label {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.production-page .rule-help {
+    color: #8391a2;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.production-page .switch {
+    width: 36px;
+    height: 19px;
+    accent-color: #23875a;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.production-page .info-box {
+    background: #f4f7fb;
+    border: 1px solid #e2eaf3;
+    border-radius: 8px;
+    padding: 13px;
+    color: #536579;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.production-page .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.production-page .btn {
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: .2s;
+}
+
+.production-page .btn-secondary {
+    color: #536579;
+    background: #fff;
+    border-color: #dce3eb;
+}
+
+.production-page .btn-secondary:hover {
+    background: #f4f6f8;
+}
+
+.production-page .btn-primary {
+    color: white;
+    background: #173b63;
+}
+
+.production-page .btn-primary:hover {
+    background: #24527f;
+}
+
+.production-page .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.production-page .stat-box {
+    background: #f5f8fc;
+    border: 1px solid #e5ebf2;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.production-page .stat-label {
+    color: #718096;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.production-page .stat-value {
+    color: #173b63;
+    font-size: 22px;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.production-page .table-wrap {
+    overflow-x: auto;
+}
+
+.production-page table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.production-page th {
+    background: #f4f7fa;
+    color: #536579;
+    font-size: 10px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 11px;
+}
+
+.production-page td {
+    border-bottom: 1px solid #edf0f4;
+    padding: 11px;
+    font-size: 12px;
+}
+
+.production-page .status-ok {
+    background: #e3f4e9;
+    color: #26734e;
+}
+
+.production-page .status-buy {
+    background: #fff0e8;
+    color: #b65c24;
+}
+
+.production-page .status-neutral {
+    background: #edf1f5;
+    color: #536579;
+}
+
+.production-page .status-error {
+    background: #fde8e7;
+    color: #a8322d;
+}
+
+.production-page details table {
+    margin-top: 10px;
+    border: 1px solid #edf0f4;
+}
+
+.production-page .painel-rc td {
+    background: #fbfcfe;
+    padding: 14px;
+}
+
+.production-page .status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.production-page .empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    color: #718096;
+    font-size: 12px;
+}
+
+.production-page .empty-state strong {
+    display: block;
+    color: #334e68;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+@media(max-width: 700px) {
+    .production-page {
+        padding: 12px;
+    }
+
+    .production-page .mode-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .production-page .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .production-page .heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* ===== Identidade visual MRP / Ordem de Produção ===== */
+.production-page {
+    --mrp-navy: #102a43;
+    --mrp-blue: #174a73;
+    --mrp-blue-2: #21618f;
+    --mrp-cyan: #20a4b8;
+    --mrp-green: #16845b;
+    --mrp-ink: #243746;
+    --mrp-muted: #718096;
+    --mrp-line: #dbe4ec;
+    --mrp-surface: #ffffff;
+    --mrp-bg: #f2f6fa;
+    max-width: 1600px;
+    padding: 26px;
+    color: var(--mrp-ink);
+    background: var(--mrp-bg);
+    border-radius: 16px;
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+    font-size: 13px;
+}
+
+.production-page .heading {
+    position: relative;
+    overflow: hidden;
+    padding: 25px 28px;
+    margin: -26px -26px 22px;
+    color: #fff;
+    background: linear-gradient(115deg, #102a43 0%, #174a73 62%, #176b83 100%);
+    border-radius: 15px 15px 10px 10px;
+    box-shadow: 0 8px 22px rgba(16, 42, 67, .16);
+}
+
+.production-page .heading::after {
+    content: "MRP";
+    position: absolute;
+    right: 28px;
+    bottom: -28px;
+    color: rgba(255,255,255,.055);
+    font-size: 112px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -7px;
+    pointer-events: none;
+}
+
+.production-page .heading > div,
+.production-page .heading > span {
+    position: relative;
+    z-index: 1;
+}
+
+.production-page .eyebrow {
+    color: #9ed7e3;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+}
+
+.production-page h2 {
+    color: #fff;
+    font-size: 27px;
+    letter-spacing: -.5px;
+    margin: 7px 0;
+}
+
+.production-page .subtitle {
+    color: rgba(255,255,255,.78);
+    font-size: 12px;
+}
+
+.production-page .heading > .description {
+    color: #d8edf2;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.09);
+    border-radius: 30px;
+    padding: 8px 12px;
+    font-weight: 700;
+}
+
+.production-page .card-section {
+    border: 1px solid var(--mrp-line);
+    border-radius: 12px;
+    padding: 21px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(16, 42, 67, .045);
+}
+
+.production-page .section-title {
+    display: flex;
+    align-items: center;
+    color: var(--mrp-navy);
+    font-size: 15px;
+    letter-spacing: -.15px;
+}
+
+.production-page .step {
+    width: 27px;
+    height: 27px;
+    color: #fff;
+    background: var(--mrp-blue);
+    border-radius: 8px;
+    font-size: 10px;
+    box-shadow: 0 3px 7px rgba(23,74,115,.18);
+}
+
+.production-page .description {
+    color: #778899;
+    line-height: 1.55;
+}
+
+.production-page .mode-box {
+    border: 1px solid #d8e2eb;
+    border-radius: 11px;
+    min-height: 145px;
+    padding: 19px;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.production-page .mode-option:hover .mode-box {
+    border-color: #8eb5d1;
+    transform: translateY(-1px);
+}
+
+.production-page .mode-option input:checked + .mode-box {
+    border: 1.5px solid var(--mrp-green);
+    background: #f2faf6;
+    box-shadow: inset 4px 0 0 var(--mrp-green), 0 4px 13px rgba(22,132,91,.08);
+}
+
+.production-page .mode-icon {
+    font-size: 21px;
+}
+
+.production-page .mode-box h4 {
+    color: var(--mrp-navy);
+    font-size: 14px;
+}
+
+.production-page .mode-tag {
+    background: #e2f3eb;
+    color: #16734e;
+    border-radius: 5px;
+    letter-spacing: .35px;
+    padding: 5px 8px;
+}
+
+.production-page .form-control {
+    max-width: 360px;
+    border: 1px solid #cbd8e3;
+    border-radius: 8px;
+    background: #fbfdff;
+    color: var(--mrp-ink);
+    min-height: 41px;
+}
+
+.production-page .form-control:focus {
+    outline: none;
+    border-color: var(--mrp-blue-2);
+    box-shadow: 0 0 0 3px rgba(33,97,143,.12);
+}
+
+.production-page .rule-row {
+    padding: 14px 2px;
+}
+
+.production-page .rule-label {
+    color: #2e4659;
+    font-size: 12px;
+}
+
+.production-page .switch {
+    width: 39px;
+    height: 20px;
+    accent-color: var(--mrp-green);
+}
+
+.production-page .info-box {
+    background: #f1f7fb;
+    border: 1px solid #d8e7f1;
+    border-left: 4px solid var(--mrp-cyan);
+    border-radius: 8px;
+    color: #486174;
+}
+
+.production-page .actions {
+    margin: 20px 0 24px;
+}
+
+.production-page .btn {
+    border-radius: 7px;
+    padding: 9px 15px;
+    font-size: 11px;
+    letter-spacing: .15px;
+}
+
+.production-page .btn-primary {
+    background: var(--mrp-blue);
+    box-shadow: 0 3px 8px rgba(23,74,115,.16);
+}
+
+.production-page .btn-primary:hover {
+    background: #0f385a;
+    transform: translateY(-1px);
+}
+
+.production-page .btn-secondary {
+    background: #fff;
+    border-color: #cbd8e3;
+}
+
+.production-page .stats {
+    gap: 13px;
+    margin: 18px 0 20px;
+}
+
+.production-page .stat-box {
+    position: relative;
+    overflow: hidden;
+    min-height: 88px;
+    padding: 15px 16px;
+    background: #fff;
+    border: 1px solid var(--mrp-line);
+    border-radius: 10px;
+}
+
+.production-page .stat-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--mrp-blue-2);
+}
+
+.production-page .stat-box:nth-child(2)::before { background: #20a4b8; }
+.production-page .stat-box:nth-child(3)::before { background: #d18b35; }
+.production-page .stat-box:nth-child(4)::before { background: #16845b; }
+
+.production-page .stat-label {
+    color: #75889a;
+    font-size: 9px;
+    letter-spacing: .8px;
+}
+
+.production-page .stat-value {
+    color: var(--mrp-navy);
+    font-size: 25px;
+    line-height: 1.2;
+}
+
+.production-page .table-wrap {
+    border: 1px solid var(--mrp-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.production-page table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.production-page > .card-section:last-child > .table-wrap > table > thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #eaf1f6;
+    color: #405b70;
+    font-size: 9px;
+    letter-spacing: .65px;
+    border-bottom: 1px solid #d6e1e9;
+    white-space: nowrap;
+}
+
+.production-page th {
+    padding: 13px 11px;
+}
+
+.production-page td {
+    padding: 13px 11px;
+    color: #344b5e;
+    vertical-align: middle;
+}
+
+.production-page > .card-section:last-child > .table-wrap > table > tbody > tr:hover > td {
+    background: #f7fafc;
+}
+
+.production-page .status {
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 9px;
+    letter-spacing: .15px;
+    white-space: nowrap;
+}
+
+.production-page .status-ok {
+    background: #e2f3e9;
+    color: #16734e;
+}
+
+.production-page .status-buy {
+    background: #fff0e2;
+    color: #a9561e;
+}
+
+.production-page .status-neutral {
+    background: #edf2f6;
+    color: #526879;
+}
+
+.production-page .status-error {
+    background: #fde9e7;
+    color: #a8322d;
+}
+
+.production-page details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    background: #eef5fa;
+    border: 1px solid #d9e6ef;
+    border-radius: 6px;
+    color: var(--mrp-blue) !important;
+    font-size: 10px;
+}
+
+.production-page details[open] summary {
+    background: #e4eff7;
+}
+
+.production-page details table {
+    border-collapse: collapse;
+    border: 1px solid #e2eaf0;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.production-page details table th {
+    background: #f1f5f8;
+}
+
+.production-page .painel-rc td {
+    background: #f6f9fc;
+}
+
+.production-page .empty-state {
+    background: #f8fafc;
+    border: 1px dashed #cbd8e3;
+    border-radius: 9px;
+}
+
+@media (max-width: 700px) {
+    .production-page {
+        padding: 12px;
+        border-radius: 10px;
+    }
+    .production-page .heading {
+        margin: -12px -12px 16px;
+        padding: 20px 17px;
+    }
+    .production-page .heading::after {
+        right: 10px;
+        font-size: 75px;
+    }
+    .production-page h2 {
+        font-size: 22px;
+    }
+    .production-page .heading > .description {
+        align-self: flex-start;
+    }
+    .production-page .card-section {
+        padding: 15px;
+    }
+    .production-page .stats {
+        gap: 8px;
+    }
+    .production-page .stat-box {
+        min-height: 78px;
+        padding: 12px;
+    }
+    .production-page .stat-value {
+        font-size: 21px;
+    }
+}
+
+</style>
+
+<div class="production-page">
+
+    <div class="heading">
+        <div>
+            <div class="eyebrow">PORTAL INTERNO / MRP / CONTROLE INDUSTRIAL</div>
+            <h2>MRP · Planejamento de Produção</h2>
+            <div class="subtitle">
+                Análise de demanda, disponibilidade de materiais e liberação de ordens de produção.
+            </div>
+        </div>
+        <span class="description">CENTRO DE CONTROLE · PRODUÇÃO</span>
+    </div>
+
+    <form id="formProducao" method="POST">
+        {% csrf_token %}
+
+        <section class="card-section">
+            <div class="section-title">
+                <span class="step">01</span>
+                Modalidade de produção
+            </div>
+            <div class="description">Selecione como os produtos serão produzidos.</div>
+
+            <div class="mode-grid">
+                <label class="mode-option">
+                    <input type="radio" name="tipo_operacao"
+                           value="ENVASE_MANUAL" checked>
+                    <div class="mode-box">
+                        <div class="mode-icon">📦</div>
+                        <h4>Envase manual</h4>
+                        <p>
+                            Gera uma OP geral por produto/pedido,
+                            sem divisão por peso de batida.
+                        </p>
+                        <span class="mode-tag">UMA OP POR PRODUTO/PEDIDO</span>
+                    </div>
+                </label>
+
+                <label class="mode-option">
+                    <input type="radio" name="tipo_operacao"
+                           value="BATIDA_INTERNA">
+                    <div class="mode-box">
+                        <div class="mode-icon">🔥</div>
+                        <h4>Batida interna</h4>
+                        <p>
+                            Divide a produção em várias OPs,
+                            respeitando o limite de peso configurado para o forno.
+                        </p>
+                        <span class="mode-tag">DIVISÃO AUTOMÁTICA POR PESO</span>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <section class="card-section hidden" id="configForno">
+            <div class="section-title">
+                <span class="step">02</span>
+                Parâmetros da batida
+            </div>
+            <div class="description">
+                Defina o peso máximo permitido por batida.
+            </div>
+
+            <label class="field-label" for="pesoLimite">
+                Peso máximo por batida (KG)
+            </label>
+            <input type="number" class="form-control"
+                   id="pesoLimite" name="peso_limite_batida"
+                   min="0.01" step="0.01"
+                   placeholder="Ex.: 300">
+        </section>
+
+        <section class="card-section">
+            <div class="section-title">
+                <span class="step">02</span>
+                Regras de validação
+            </div>
+            <div class="description">
+                Defina os critérios utilizados na análise dos materiais.
+            </div>
+
+            <div class="rule-row">
+                <div>
+                    <div class="rule-label">Validar disponibilidade de estoque</div>
+                    <div class="rule-help">
+                        Verifica se todos os componentes estão disponíveis.
+                    </div>
+                </div>
+                <input class="switch" type="checkbox"
+                       name="validar_estoque" checked>
+            </div>
+
+            <div class="rule-row">
+                <div>
+                    <div class="rule-label">Priorizar estoque de terceiros</div>
+                    <div class="rule-help">
+                        Considera primeiro o estoque vinculado ao cliente.
+                    </div>
+                </div>
+                <input class="switch" type="checkbox"
+                       name="usar_estoque_terceiros" checked>
+            </div>
+
+            <div class="rule-row">
+                <div>
+                    <div class="rule-label">Aplicar percentual de perda</div>
+                    <div class="rule-help">
+                        Considera a perda cadastrada na estrutura do produto.
+                    </div>
+                </div>
+                <input class="switch" type="checkbox"
+                       name="aplicar_perda" checked>
+            </div>
+        </section>
+
+        <section class="card-section">
+            <div class="section-title">
+                <span class="step">03</span>
+                Requisição de compra
+            </div>
+            <div class="description">
+                Definição de como tratar componentes em falta.
+            </div>
+
+            <div class="info-box">
+                <strong>Autorização individual de compra</strong><br>
+                Quando houver falta de materiais, o sistema perguntará ao usuário
+                se deseja gerar a requisição de compra. Nenhuma RC será criada
+                automaticamente.
+            </div>
+        </section>
+
+        <div class="actions">
+            <button type="reset" class="btn btn-secondary">
+                Limpar configurações
+            </button>
+            <button type="submit" id="btnAnalisar" class="btn btn-primary">
+                Analisar pedidos
+            </button>
+        </div>
+
+    </form>
+
+    {% if messages %}
+        <section class="card-section" style="padding:12px 18px">
+            {% for message in messages %}
+                <div class="info-box" style="margin:5px 0">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <section class="card-section">
+        <div class="section-title">Produtos para produção</div>
+        <div class="description">
+            Cada produto aparece uma única vez. Expanda para consultar seus componentes.
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">PRODUTOS ANALISADOS</div>
+                <div class="stat-value">{{ total|default:0 }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">COMPONENTES</div>
+                <div class="stat-value">—</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">COM FALTA</div>
+                <div class="stat-value">—</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">OPs GERADAS</div>
+                <div class="stat-value">—</div>
+            </div>
+        </div>
+
+        {% if erro %}<div class="info-box">{{ erro }}</div>{% endif %}
+
+        {% if grupos %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pedido</th><th>Produto acabado</th><th>Componentes</th>
+                        <th>Com falta</th><th>Situação / Ação</th><th>Status da OP</th><th>Detalhes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grupo in grupos %}
+                    <tr>
+                        <td>
+    <strong>{{ grupo.numero_pedido|default:"—" }}</strong>
+    <small style="display:block;color:#8391a2;margin-top:4px">
+        {{ grupo.nome_cliente|default:"Cliente não identificado" }}
+    </small>
+</td>
+                        <td>
+                            <strong>{{ grupo.descricao_produto|default:"—" }}</strong>
+                            
+                        </td>
+                        <td>{{ grupo.total_componentes }}</td>
+                        <td>{{ grupo.total_faltantes }}</td>
+                        <td>
+                            {% if grupo.acao == "OP" %}
+                                <form method="POST" action="{% url 'autorizar_op' %}" class="form-autorizar-op">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="codigo_pedido" value="{{ grupo.codigo_pedido }}">
+                                    <input type="hidden" name="codigo_produto" value="{{ grupo.codigo_produto }}">
+                                    <input type="hidden" name="tipo_operacao" value="ENVASE_MANUAL">
+                                    <input type="hidden" name="peso_limite_batida" value="350">
+                                    <button type="submit" class="btn btn-primary">Gerar OP</button>
+                                </form>
+                            {% elif grupo.acao == "RC" %}
+                                <span class="status status-buy">Estoque insuficiente</span>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-abrir-rc"
+                                    data-target="rc-{{ forloop.counter }}"
+                                    style="margin-top:7px">
+                                    Abrir requisição
+                                </button>
+                            {% else %}
+                                <span class="status status-neutral">Sem ação disponível</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if grupo.op_existente %}
+                                <span class="status status-ok">
+                                    OP já aberta: {{ grupo.op_existente.numero_op }}
+                                </span>
+                                {% if grupo.op_existente.etapa %}
+                                    <small style="display:block;color:#718096;margin-top:4px">
+                                        Etapa: {{ grupo.op_existente.etapa }}
+                                    </small>
+                                {% endif %}
+                            {% elif grupo.erro_consulta_op %}
+                                <span class="status status-error">
+                                    Não foi possível consultar OPs
+                                </span>
+                            {% else %}
+                                <span class="status status-neutral">Sem OP identificada</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <details>
+                                <summary style="cursor:pointer;color:#24527f;font-weight:700">Ver componentes</summary>
+                                <div style="padding:12px 0">
+                                    <table>
+                                        <thead><tr>
+                                            <th>Componente</th><th>Tipo</th><th>Necessidade</th>
+                                            <th>Saldo</th><th>Comprar</th><th>Status</th>
+                                        </tr></thead>
+                                        <tbody>
+                                            {% for item in grupo.componentes %}
+                                            <tr>
+                                                <td>
+                                                    {% if item.descrProdMalha %}
+                                                        <strong>{{ item.descrProdMalha }}</strong>
+                                                        <small style="display:block;color:#8391a2">{{ item.idProdMalha|default:"" }}</small>
+                                                    {% else %}
+                                                        <strong>{{ item.descricao_produto|default:"Produto sem estrutura" }}</strong>
+                                                        {% if item.mensagem %}<small style="display:block;color:#8391a2">{{ item.mensagem }}</small>{% endif %}
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ item.tipoProdMalha|default:"—" }}</td>
+                                                <td>{% if item.necessidade != None %}{{ item.necessidade|floatformat:2 }}{% else %}—{% endif %}</td>
+                                                <td>{% if item.saldo != None %}{{ item.saldo|floatformat:2 }}{% else %}—{% endif %}</td>
+                                                <td>{% if item.comprar != None %}{{ item.comprar|floatformat:2 }}{% else %}—{% endif %}</td>
+                                                <td>
+                                                    {% if grupo.op_existente %}
+                                                        <span class="status status-ok">Vinculado à OP</span>
+                                                    {% elif item.status == "OK" %}
+                                                        <span class="status status-ok">Estoque OK</span>
+                                                    {% elif item.status == "COMPRAR" %}
+                                                        <span class="status status-buy">Estoque insuficiente</span>
+                                                    {% elif item.status == "SEM_ESTRUTURA" %}
+                                                        <span class="status status-neutral">Sem estrutura</span>
+                                                    {% elif item.status == "ERRO_CONSULTA" or item.status == "ERRO_CONSULTA_ESTOQUE" %}
+                                                        <span class="status status-error">Erro na consulta</span>
+                                                    {% else %}
+                                                        <span class="status status-neutral">{{ item.status|default:"Pendente" }}</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+
+                    {% if grupo.acao == "RC" %}
+                    <tr id="rc-{{ forloop.counter }}" class="painel-rc" style="display:none">
+                        <td colspan="7">
+                            <form method="POST"
+                                  action="{% url 'autorizar_rc' %}"
+                                  class="form-autorizar-rc">
+                                {% csrf_token %}
+
+                                <input type="hidden" name="codigo_pedido"
+                                       value="{{ grupo.codigo_pedido }}">
+                                <input type="hidden" name="codigo_produto"
+                                       value="{{ grupo.codigo_produto }}">
+
+                                <div class="info-box">
+                                    <strong>Como deseja montar a requisição?</strong>
+
+                                    <label style="display:block;margin-top:10px;margin-bottom:8px">
+                                        <input type="radio"
+                                               name="modo_rc"
+                                               value="todos"
+                                               checked>
+                                        Incluir todos os componentes com falta
+                                    </label>
+
+                                    <label style="display:block;margin-bottom:10px">
+                                        <input type="radio"
+                                               name="modo_rc"
+                                               value="selecionados">
+                                        Escolher somente os componentes que desejo comprar
+                                    </label>
+
+                                    <div class="lista-componentes-rc hidden"
+                                         style="margin-top:12px;padding:12px;background:#fff;border:1px solid #e2eaf3;border-radius:8px">
+                                        <strong>Selecione os componentes:</strong>
+
+                                        {% for item in grupo.componentes %}
+                                            {% if item.comprar and item.comprar > 0 and item.idProdMalha %}
+                                                <label style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #edf0f4">
+                                                    <input type="checkbox"
+                                                           name="componentes_selecionados"
+                                                           value="{{ item.idProdMalha }}">
+                                                    <span>
+                                                        {{ item.descrProdMalha|default:"Componente" }}
+                                                        <small style="display:block;color:#718096">
+                                                            Código: {{ item.idProdMalha }} |
+                                                            Comprar: {{ item.comprar|floatformat:2 }}
+                                                        </small>
+                                                    </span>
+                                                </label>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+
+                                    <small style="display:block;margin-top:10px;color:#718096">
+                                        A requisição será enviada somente após sua confirmação.
+                                    </small>
+                                </div>
+
+                                <div class="actions" style="margin-bottom:0">
+                                    <button type="submit" class="btn btn-primary">
+                                        Confirmar requisição
+                                    </button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <strong>Nenhuma análise realizada</strong>
+            Configure a modalidade e clique em Analisar pedidos.
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const opcoes = document.querySelectorAll(
+        'input[name="tipo_operacao"]'
+    );
+
+    const configForno = document.getElementById("configForno");
+    const pesoLimite = document.getElementById("pesoLimite");
+
+    function atualizarModalidade() {
+        const selecionado = document.querySelector(
+            'input[name="tipo_operacao"]:checked'
+        );
+
+        const batida = selecionado &&
+            selecionado.value === "BATIDA_INTERNA";
+
+        configForno.classList.toggle("hidden", !batida);
+        pesoLimite.required = batida;
+
+        if (!batida) {
+            pesoLimite.value = "";
+        }
+    }
+
+    opcoes.forEach(function (opcao) {
+        opcao.addEventListener("change", atualizarModalidade);
+    });
+
+    // Transfere as configurações selecionadas para o formulário de autorização.
+    document.querySelectorAll(".form-autorizar-op").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            const selecionado = document.querySelector(
+                'input[name="tipo_operacao"]:checked'
+            );
+            const tipo = selecionado ? selecionado.value : "ENVASE_MANUAL";
+            const peso = document.getElementById("pesoLimite").value || "350";
+
+            form.querySelector('input[name="tipo_operacao"]').value = tipo;
+            form.querySelector('input[name="peso_limite_batida"]').value = peso;
+
+            if (tipo === "BATIDA_INTERNA" && Number(peso) <= 0) {
+                event.preventDefault();
+                alert("Informe um limite válido para a batida.");
+            }
+        });
+    });
+
+    document.querySelectorAll(".btn-abrir-rc").forEach(function (botao) {
+        botao.addEventListener("click", function () {
+            const painel = document.getElementById(botao.dataset.target);
+            const aberto = painel.style.display === "table-row";
+            painel.style.display = aberto ? "none" : "table-row";
+            botao.textContent = aberto ? "Abrir requisição" : "Fechar opções";
+        });
+    });
+
+    // Alterna a lista de componentes conforme o modo de compra escolhido.
+    document.querySelectorAll(".form-autorizar-rc").forEach(function (form) {
+        const radios = form.querySelectorAll('input[name="modo_rc"]');
+        const lista = form.querySelector(".lista-componentes-rc");
+        const checkboxes = form.querySelectorAll(
+            'input[name="componentes_selecionados"]'
+        );
+
+        function atualizarModoRC() {
+            const modo = form.querySelector('input[name="modo_rc"]:checked');
+            const selecionar = modo && modo.value === "selecionados";
+
+            lista.classList.toggle("hidden", !selecionar);
+
+            checkboxes.forEach(function (checkbox) {
+                checkbox.disabled = !selecionar;
+                checkbox.required = false;
+
+                if (!selecionar) {
+                    checkbox.checked = false;
+                }
+            });
+        }
+
+        radios.forEach(function (radio) {
+            radio.addEventListener("change", atualizarModoRC);
+        });
+
+        form.addEventListener("submit", function (event) {
+            const modo = form.querySelector('input[name="modo_rc"]:checked');
+
+            if (modo && modo.value === "selecionados") {
+                const marcado = Array.from(checkboxes).some(
+                    checkbox => checkbox.checked
+                );
+
+                if (!marcado) {
+                    event.preventDefault();
+                    alert("Selecione pelo menos um componente para comprar.");
+                }
+            }
+        });
+
+        atualizarModoRC();
+    });
+
+    atualizarModalidade();
+
+    document.getElementById("formProducao").addEventListener(
+        "submit", function (event) {
+            const selecionado = document.querySelector(
+                'input[name="tipo_operacao"]:checked'
+            );
+
+            if (
+                selecionado &&
+                selecionado.value === "BATIDA_INTERNA" &&
+                (!pesoLimite.value || Number(pesoLimite.value) <= 0)
+            ) {
+                event.preventDefault();
+                alert("Informe um limite válido para o forno.");
+                pesoLimite.focus();
+                return;
+            }
+
+            // Formulário válido: envia as configurações para a view Django.
+        }
+    );
+});
+</script>
+

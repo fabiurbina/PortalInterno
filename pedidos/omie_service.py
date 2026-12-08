@@ -6,53 +6,78 @@ from django.core.cache import cache
 from .mysql_service import consultar_status_qualidade
 import pandas as pd 
 
-def listar_ops():
+import hashlib
+import math
 
-    ops = cache.get('lista_ops')
 
-    if ops:
 
-        print('🟢 CACHE OPS')
 
-        return ops
+
+
+
+def listar_ops(atualizar=False):
+
+    if not atualizar:
+        ops = cache.get("lista_ops")
+
+        if ops:
+            print("🟢 CACHE OPS")
+            return ops
 
     try:
+        print("🔴 OMIE OPS")
 
-        print('🔴 OMIE OPS')
+        todas_ops = []
+        pagina = 1
 
-        payload = {
-            "call": "ListarOrdemProducao",
-            "app_key": settings.OMIE_APP_KEY,
-            "app_secret": settings.OMIE_APP_SECRET,
-            "param": [
-                {
-                    "pagina": 1,
+        while True:
+
+            payload = {
+                "call": "ListarOrdemProducao",
+                "app_key": settings.OMIE_APP_KEY,
+                "app_secret": settings.OMIE_APP_SECRET,
+                "param": [{
+                    "pagina": pagina,
                     "registros_por_pagina": 50
-                }
-            ]
+                }]
+            }
+
+            response = requests.post(
+                "https://app.omie.com.br/api/v1/produtos/op/",
+                json=payload,
+                timeout=30
+            )
+
+            response.raise_for_status()
+            retorno = response.json()
+
+            if retorno.get("faultstring") or retorno.get("faultcode"):
+                return {"erro": retorno}
+
+            registros = retorno.get("cadastros", [])
+
+            todas_ops.extend(registros)
+
+            total_paginas = int(retorno.get("total_de_paginas", pagina))
+
+            if pagina >= total_paginas:
+                break
+
+            pagina += 1
+
+        resultado = {
+            "cadastros": todas_ops,
+            "total_de_registros": len(todas_ops)
         }
 
-        response = requests.post(
-            "https://app.omie.com.br/api/v1/produtos/op/",
-            json=payload,
-            timeout=30
-        )
+        cache.set("lista_ops", resultado, timeout=1800)
 
-        retorno = response.json()
-
-        cache.set(
-            'lista_ops',
-            retorno,
-            timeout=1800
-        )
-
-        return retorno
+        return resultado
 
     except Exception as e:
+        return {"erro": str(e)}
 
-        return {
-            "erro": str(e)
-        }
+
         
         
         
@@ -750,3 +775,795 @@ def consultar_estrutura(id_produto):
         raise
 
 
+
+
+
+def listar_pedidos_etapa_20():
+
+    payload = {
+        "call": "ListarPedidos",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{
+            "pagina": 1,
+            "registros_por_pagina": 50,
+            "apenas_importado_api": "N"
+        }]
+    }
+
+    response = requests.post(
+        "https://app.omie.com.br/api/v1/produtos/pedido/",
+        json=payload,
+        timeout=60
+    )
+
+    response.raise_for_status()
+
+    dados = response.json()
+
+    if dados.get("faultstring"):
+        raise Exception(dados["faultstring"])
+
+    pedidos = []
+
+    # Cache para não consultar o mesmo cliente várias vezes
+    cache_clientes = {}
+
+    for pedido in dados.get("pedido_venda_produto", []):
+
+        cabecalho = pedido.get("cabecalho", {})
+
+        if str(cabecalho.get("etapa")) != "20":
+            continue
+
+        codigo_cliente = cabecalho.get("codigo_cliente")
+
+        # Consulta o cadastro do cliente apenas uma vez
+        if codigo_cliente not in cache_clientes:
+
+            dados_cliente = consultar_fornecedor(codigo_cliente)
+
+            cache_clientes[codigo_cliente] = (
+                dados_cliente.get("razao_social")
+                or dados_cliente.get("nome_fantasia")
+                or "Cliente não identificado"
+            )
+
+        nome_cliente = cache_clientes[codigo_cliente]
+
+        for item in pedido.get("det", []):
+
+            produto = item.get("produto", {})
+
+            pedidos.append({
+                "codigo_pedido": cabecalho.get("codigo_pedido"),
+                "numero_pedido": cabecalho.get("numero_pedido"),
+                "codigo_cliente": codigo_cliente,
+                "nome_cliente": nome_cliente,
+                "etapa": cabecalho.get("etapa"),
+                "codigo_produto": produto.get("codigo_produto"),
+                "descricao": produto.get("descricao"),
+                "quantidade": produto.get("quantidade"),
+                "valor_unitario": produto.get("valor_unitario"),
+                "valor_total": produto.get("valor_total"),
+                "codigo_item": produto.get("codigo_item")
+            })
+
+    return pd.DataFrame(pedidos)
+
+
+
+
+def consultar_estruturas_pedidos(df_pedidos):
+
+    if df_pedidos is None or df_pedidos.empty:
+        return pd.DataFrame()
+
+    estruturas_cache = {}
+    linhas = []
+
+    for _, pedido in df_pedidos.iterrows():
+
+        id_produto = pedido["codigo_produto"]
+
+        base = {
+            "codigo_pedido": pedido["codigo_pedido"],
+            "numero_pedido": pedido["numero_pedido"],
+            "codigo_cliente": pedido["codigo_cliente"],
+            "nome_cliente": pedido.get("nome_cliente"),
+            "etapa": pedido["etapa"],
+            "codigo_produto": id_produto,
+            "descricao_produto": pedido["descricao"],
+            "quantidade_pedido": pedido["quantidade"],
+        }
+
+        try:
+            if id_produto not in estruturas_cache:
+                estruturas_cache[id_produto] = consultar_estrutura(
+                    id_produto
+                )
+
+            estrutura = estruturas_cache[id_produto] or {}
+
+            ident = estrutura.get("ident", {})
+            itens = estrutura.get("itens", [])
+
+            # Produto sem estrutura
+            if not itens:
+                linhas.append({
+                    **base,
+                    "status": "SEM_ESTRUTURA",
+                    "mensagem": "Produto sem estrutura cadastrada."
+                })
+                continue
+
+            # Produto com estrutura
+            for item in itens:
+
+                linhas.append({
+                    **base,
+
+                    "id_produto_acabado": ident.get("idProduto"),
+                    "idProdMalha": item.get("idProdMalha"),
+                    "codProdMalha": item.get("codProdMalha"),
+                    "descrProdMalha": item.get("descrProdMalha"),
+                    "quantProdMalha": item.get("quantProdMalha"),
+                    "tipoProdMalha": item.get("tipoProdMalha"),
+                    "unidProdMalha": item.get("unidProdMalha"),
+                    "percPerdaProdMalha": item.get("percPerdaProdMalha"),
+
+                    "item_completo": item,
+                    "status": "ESTRUTURA_ENCONTRADA",
+                    "mensagem": "Estrutura consultada com sucesso."
+                })
+
+        except Exception as e:
+
+            linhas.append({
+                **base,
+                "status": "ERRO_CONSULTA",
+                "mensagem": str(e)
+            })
+
+    return pd.DataFrame(linhas)
+
+
+
+def calcular_necessidade_componentes(df_estruturas):
+
+    if df_estruturas is None or df_estruturas.empty:
+        return pd.DataFrame()
+
+    df = df_estruturas.copy()
+
+    df["quantProdMalha"] = pd.to_numeric(
+        df["quantProdMalha"], errors="coerce"
+    ).fillna(0)
+
+    df["quantidade_pedido"] = pd.to_numeric(
+        df["quantidade_pedido"], errors="coerce"
+    ).fillna(0)
+
+    df["percPerdaProdMalha"] = pd.to_numeric(
+        df["percPerdaProdMalha"], errors="coerce"
+    ).fillna(0)
+
+    df["necessidade"] = (
+        df["quantProdMalha"] * df["quantidade_pedido"]
+    )
+
+    df["necessidade"] *= (
+        1 + df["percPerdaProdMalha"] / 100
+    )
+
+    return df
+
+
+
+# ============================================================
+# CONSULTAR LOCAIS DE ESTOQUE
+# ============================================================
+
+_DESCRICOES_LOCAIS = {}
+
+
+def listar_locais_estoque():
+
+    payload = {
+        "call": "ListarLocaisEstoque",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{
+            "nPagina": 1,
+            "nRegPorPagina": 100
+        }]
+    }
+
+    response = requests.post(
+        "https://app.omie.com.br/api/v1/estoque/local/",
+        json=payload,
+        timeout=30
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if "faultstring" in data:
+        raise Exception(data["faultstring"])
+
+    locais = data.get("locaisEncontrados", [])
+
+    for local in locais:
+        codigo = local.get("codigo_local_estoque")
+        descricao = local.get("descricao") or "Descrição não informada"
+
+        if codigo is not None:
+            _DESCRICOES_LOCAIS[str(codigo)] = descricao
+
+    return locais
+
+
+# ============================================================
+# MAPEAR ESTOQUES DE TERCEIROS
+# ============================================================
+
+def montar_mapa_estoques_terceiros():
+
+    locais = listar_locais_estoque()
+
+    mapa = {}
+
+    for local in locais:
+
+        if str(local.get("tipo")) != "3":
+            continue
+
+        codigo_cliente = local.get("codigo_cliente")
+        codigo_local = local.get("codigo_local_estoque")
+
+        if not codigo_cliente or not codigo_local:
+            continue
+
+        codigo_cliente = int(codigo_cliente)
+        codigo_local = int(codigo_local)
+
+        mapa[codigo_cliente] = codigo_local
+
+        descricao = local.get("descricao") or "Descrição não informada"
+
+        _DESCRICOES_LOCAIS[str(codigo_local)] = descricao
+
+    return mapa
+
+
+# ============================================================
+# CONSULTAR POSIÇÃO DO ESTOQUE
+# ============================================================
+
+def consultar_estoque(id_produto, local_estoque=0):
+
+    payload = {
+        "call": "PosicaoEstoque",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{
+            "codigo_local_estoque": int(local_estoque),
+            "id_prod": int(id_produto),
+            "cod_int": ""
+        }]
+    }
+
+    response = requests.post(
+        "https://app.omie.com.br/api/v1/estoque/consulta/",
+        json=payload,
+        timeout=30
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if "faultstring" in data:
+        raise Exception(data["faultstring"])
+
+    return data
+
+
+# ============================================================
+# CONSULTAR ESTOQUE DA ESTRUTURA
+# ============================================================
+
+def consultar_estoque_estrutura(
+    df_necessidade,
+    estoque_cache=None,
+    saldo_virtual=None,
+    mapa_estoques=None
+):
+
+    if df_necessidade is None or df_necessidade.empty:
+        return pd.DataFrame()
+
+    if estoque_cache is None:
+        estoque_cache = {}
+
+    if saldo_virtual is None:
+        saldo_virtual = {}
+
+    if mapa_estoques is None:
+        mapa_estoques = montar_mapa_estoques_terceiros()
+
+    ESTOQUES_INTERNOS = {
+        "01": 1756664183,
+        "02": 1756664265
+    }
+
+    resultado = []
+
+    for _, row in df_necessidade.iterrows():
+
+        codigo_cliente = row.get("codigo_cliente")
+
+        if pd.isna(codigo_cliente):
+            continue
+
+        codigo_cliente = int(codigo_cliente)
+        id_produto = int(row["idProdMalha"])
+
+        # Prioridade: estoque de terceiros do cliente
+        local_estoque = mapa_estoques.get(codigo_cliente)
+
+        if local_estoque:
+            origem_estoque = "TERCEIROS"
+
+        else:
+            tipo_componente = str(
+                row.get("tipoProdMalha", "")
+            ).strip()
+
+            local_estoque = ESTOQUES_INTERNOS.get(tipo_componente)
+
+            if not local_estoque:
+                continue
+
+            origem_estoque = "INTERNO"
+
+        chave = (id_produto, int(local_estoque))
+
+        # Consulta ou reutiliza o saldo da Omie
+        if chave not in estoque_cache:
+
+            estoque_cache[chave] = consultar_estoque(
+                id_produto,
+                local_estoque
+            )
+
+        estoque = estoque_cache[chave]
+
+        if chave not in saldo_virtual:
+
+            saldo_virtual[chave] = float(
+                estoque.get("saldo", 0) or 0
+            )
+
+        necessidade = float(row["necessidade"] or 0)
+        saldo_disponivel = saldo_virtual[chave]
+
+        comprar = max(
+            0,
+            necessidade - max(0, saldo_disponivel)
+        )
+
+        status = (
+            "OK"
+            if saldo_disponivel >= necessidade
+            else "COMPRAR"
+        )
+
+        # Evita utilizar o mesmo saldo em mais de um item
+        saldo_virtual[chave] -= necessidade
+
+        resultado.append({
+            **row.to_dict(),
+            "local_estoque": local_estoque,
+            "origem_estoque": origem_estoque,
+            "saldo": saldo_disponivel,
+            "fisico": estoque.get("fisico", 0),
+            "reservado": estoque.get("reservado", 0),
+            "pendente": estoque.get("pendente", 0),
+            "estoque_minimo": estoque.get("estoque_minimo", 0),
+            "comprar": comprar,
+            "status": status
+        })
+
+    return pd.DataFrame(resultado)
+
+
+def processar_pedidos_etapa_20():
+
+    # 1. Buscar pedidos da etapa 20
+    df_pedidos = listar_pedidos_etapa_20()
+
+    if df_pedidos is None or df_pedidos.empty:
+        return pd.DataFrame()
+
+    # 2. Consultar estruturas de todos os produtos
+    df_estruturas = consultar_estruturas_pedidos(df_pedidos)
+
+    if df_estruturas.empty:
+        return pd.DataFrame()
+
+    # 3. Separar produtos com estrutura
+    df_com_estrutura = df_estruturas[
+        df_estruturas["status"] == "ESTRUTURA_ENCONTRADA"
+    ].copy()
+
+    # Manter produtos sem estrutura ou com erro
+    df_sem_estrutura = df_estruturas[
+        df_estruturas["status"] != "ESTRUTURA_ENCONTRADA"
+    ].copy()
+
+    # 4. Se nenhum produto tiver estrutura, retorna os feedbacks
+    if df_com_estrutura.empty:
+        return df_sem_estrutura
+
+    # 5. Calcular necessidade dos componentes
+    df_necessidade = calcular_necessidade_componentes(
+        df_com_estrutura
+    )
+
+    # 6. Preparar controles de estoque
+    estoque_cache = {}
+    saldo_virtual = {}
+
+    try:
+        mapa_estoques = montar_mapa_estoques_terceiros()
+
+        # 7. Consultar estoque dos componentes
+        df_estoque = consultar_estoque_estrutura(
+            df_necessidade,
+            estoque_cache=estoque_cache,
+            saldo_virtual=saldo_virtual,
+            mapa_estoques=mapa_estoques
+        )
+
+    except Exception as e:
+
+        # Preservar os produtos mesmo se a consulta de estoque falhar
+        df_estoque = df_necessidade.copy()
+        df_estoque["status"] = "ERRO_CONSULTA_ESTOQUE"
+        df_estoque["mensagem"] = str(e)
+
+    # 8. Juntar todos os resultados
+    resultado = pd.concat(
+        [df_estoque, df_sem_estrutura],
+        ignore_index=True,
+        sort=False
+    )
+
+    return resultado
+
+
+
+def criar_ordem_producao(
+    df_produto,
+    tipo_operacao="ENVASE_MANUAL",
+    peso_limite_batida=350
+):
+    if df_produto is None or df_produto.empty:
+        return {"sucesso": False, "erro": "Nenhum produto informado."}
+
+    pedido = df_produto.iloc[0]
+
+    numero_pedido = str(pedido["numero_pedido"])
+    codigo_pedido = int(pedido["codigo_pedido"])
+    codigo_produto = int(pedido["codigo_produto"])
+    quantidade = float(pedido["quantidade_pedido"])
+
+    if quantidade <= 0:
+        return {"sucesso": False, "erro": "Quantidade inválida."}
+
+    # Calcula o peso somente dos componentes em KG
+    filtro_kg = (
+        df_produto["unidProdMalha"]
+        .fillna("")
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        .eq("KG")
+    )
+
+    peso_total = pd.to_numeric(
+        df_produto.loc[filtro_kg, "necessidade"],
+        errors="coerce"
+    ).fillna(0).sum()
+
+    # Define a quantidade de OPs
+    if tipo_operacao == "ENVASE_MANUAL":
+        numero_ops = 1
+
+    elif tipo_operacao == "BATIDA_INTERNA":
+        limite = float(peso_limite_batida or 0)
+
+        if limite <= 0:
+            return {
+                "sucesso": False,
+                "erro": "Limite de KG inválido."
+            }
+
+        if peso_total <= 0:
+            return {
+                "sucesso": False,
+                "erro": "Não foi possível calcular o peso da batida."
+            }
+
+        numero_ops = max(1, math.ceil(peso_total / limite))
+
+    else:
+        return {
+            "sucesso": False,
+            "erro": "Tipo de operação inválido."
+        }
+
+    url = getattr(
+        settings,
+        "OMIE_API_URL_OP",
+        "https://app.omie.com.br/api/v1/produtos/op/"
+    )
+
+    resultados = []
+
+    # Distribui a quantidade entre as OPs
+    quantidade_base = quantidade / numero_ops
+    quantidade_distribuida = 0
+
+    for i in range(numero_ops):
+
+        if i == numero_ops - 1:
+            quantidade_op = round(
+                quantidade - quantidade_distribuida, 6
+            )
+        else:
+            quantidade_op = round(quantidade_base, 6)
+            quantidade_distribuida += quantidade_op
+
+        identificador = hashlib.sha1(
+            f"{codigo_pedido}:{codigo_produto}:{i + 1}".encode()
+        ).hexdigest()[:16]
+
+        cod_int_op = f"OP{identificador}"
+
+        payload = {
+            "call": "IncluirOrdemProducao",
+            "app_key": settings.OMIE_APP_KEY,
+            "app_secret": settings.OMIE_APP_SECRET,
+            "param": [{
+                "identificacao": {
+                    "cCodIntOP": cod_int_op,
+                    "dDtPrevisao": pd.Timestamp.now().strftime("%d/%m/%Y"),
+                    "nCodProduto": codigo_produto,
+                    "nQtde": quantidade_op
+                },
+                "observacoes": {
+                    "cObs": (
+                        f"OP {i + 1}/{numero_ops} gerada mediante "
+                        f"autorização do portal. Pedido {numero_pedido}"
+                    )
+                }
+            }]
+        }
+
+        try:
+            response = requests.post(
+                url,
+                json=payload,
+                headers={"Content-Type": "application/json"},
+                timeout=60
+            )
+
+            resposta = response.json()
+
+            if response.status_code != 200 or resposta.get("faultstring") or resposta.get("faultcode"):
+                return {
+                    "sucesso": False,
+                    "erro": resposta,
+                    "ops_criadas": resultados,
+                    "numero_ops": numero_ops
+                }
+
+            resultados.append({
+                "cod_int_op": cod_int_op,
+                "resposta": resposta
+            })
+
+        except Exception as e:
+            return {
+                "sucesso": False,
+                "erro": str(e),
+                "ops_criadas": resultados,
+                "numero_ops": numero_ops
+            }
+
+    return {
+        "sucesso": True,
+        "codigo_pedido": codigo_pedido,
+        "numero_pedido": numero_pedido,
+        "codigo_produto": codigo_produto,
+        "numero_ops": numero_ops,
+        "ops_criadas": resultados
+    }
+    
+    
+
+
+def criar_requisicao_compra(df_produto, componentes_selecionados=None):
+
+    if df_produto is None or df_produto.empty:
+        return {"sucesso": False, "erro": "Nenhum produto informado."}
+
+    df_compras = df_produto.copy()
+
+    df_compras["comprar"] = pd.to_numeric(
+        df_compras["comprar"], errors="coerce"
+    ).fillna(0)
+
+    # Mantém somente componentes com necessidade de compra
+    df_compras = df_compras[df_compras["comprar"] > 0].copy()
+
+    # Se o usuário selecionou componentes específicos, filtra aqui
+    if componentes_selecionados is not None:
+
+        if not componentes_selecionados:
+            return {
+                "sucesso": False,
+                "erro": "Nenhum componente foi selecionado."
+            }
+
+        df_compras = df_compras[
+            df_compras["idProdMalha"].astype(str).isin(
+                [str(x) for x in componentes_selecionados]
+            )
+        ].copy()
+
+    if df_compras.empty:
+        return {
+            "sucesso": False,
+            "erro": "Não existem componentes autorizados para compra."
+        }
+
+    pedido = df_compras.iloc[0]
+
+    codigo_pedido = int(pedido["codigo_pedido"])
+    numero_pedido = str(pedido["numero_pedido"])
+    codigo_produto = int(pedido["codigo_produto"])
+
+    # Agrupa somente os componentes autorizados
+    df_compras = (
+        df_compras
+        .groupby(["idProdMalha"], as_index=False)
+        .agg({"comprar": "sum"})
+    )
+
+    identificador = hashlib.sha1(
+        f"{codigo_pedido}:{codigo_produto}:RC".encode()
+    ).hexdigest()[:16]
+
+    cod_int_req = f"RC{identificador}"
+
+    itens = []
+
+    for _, row in df_compras.iterrows():
+
+        itens.append({
+            "codIntItem": "",
+            "codIntProd": "",
+            "codItem": 0,
+            "codProd": int(row["idProdMalha"]),
+            "obsItem": f"Pedido {numero_pedido}",
+            "precoUnit": 0,
+            "qtde": float(row["comprar"])
+        })
+
+    url = getattr(
+        settings,
+        "OMIE_API_URL_REQUISICAO",
+        "https://app.omie.com.br/api/v1/produtos/requisicaocompra/"
+    )
+
+    payload = {
+        "call": "IncluirReq",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{
+            "codCateg": "2.04.06",
+            "codIntReqCompra": cod_int_req,
+            "codProj": 0,
+            "codReqCompra": 0,
+            "dtSugestao": pd.Timestamp.now().strftime("%d/%m/%Y"),
+            "obsIntReqCompra": f"Pedido {numero_pedido}",
+            "obsReqCompra": (
+                f"Requisição gerada mediante autorização do portal. "
+                f"Pedido {numero_pedido} - Produto {codigo_produto}"
+            ),
+            "ItensReqCompra": itens
+        }]
+    }
+
+    try:
+        response = requests.post(
+            url,
+            json=payload,
+            headers={"Content-Type": "application/json"},
+            timeout=60
+        )
+
+        resposta = response.json()
+
+        if (
+            response.status_code != 200
+            or resposta.get("faultstring")
+            or resposta.get("faultcode")
+        ):
+            return {
+                "sucesso": False,
+                "erro": resposta
+            }
+
+        return {
+            "sucesso": True,
+            "codigo_pedido": codigo_pedido,
+            "numero_pedido": numero_pedido,
+            "codigo_produto": codigo_produto,
+            "cod_int_req": cod_int_req,
+            "resposta": resposta
+        }
+
+    except Exception as e:
+        return {
+            "sucesso": False,
+            "erro": str(e)
+        }
+
+
+
+
+def verificar_op_aberta(codigo_produto, codigo_pedido):
+
+    resultado = listar_ops()
+
+    if resultado.get("erro"):
+        return {
+            "erro": True,
+            "mensagem": resultado["erro"]
+        }
+
+    ops = resultado.get("cadastros", [])
+
+    prefixo = f"Pedido {codigo_pedido}"
+
+    for op in ops:
+
+        identificacao = op.get("identificacao", {})
+        observacoes = op.get("observacoes", {})
+        outras_inf = op.get("outrasInf", {})
+
+        produto_op = str(identificacao.get("nCodProduto", ""))
+        concluida = str(
+            outras_inf.get("cConcluida", "")
+        ).upper()
+
+        observacao = observacoes.get("cObs", "")
+
+        if (
+            produto_op == str(codigo_produto)
+            and prefixo in observacao
+            and concluida == "N"
+        ):
+            return {
+                "existe": True,
+                "numero_op": identificacao.get("cNumOP"),
+                "codigo_op": identificacao.get("nCodOP"),
+                "etapa": op.get("infAdicionais", {}).get("cEtapa")
+            }
+
+    return {"existe": False}

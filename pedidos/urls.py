@@ -59,7 +59,10 @@ from .views import (
     exportar_estrutura_produto_excel,
     criar_reuniao,
     responder_convite,
-    editar_reuniao
+    editar_reuniao,
+    analisar_pedidos_producao,
+    autorizar_op,
+    autorizar_rc,
     
 )
 
@@ -481,4 +484,21 @@ urlpatterns = [
     name="exportar_estrutura_produto_excel"
 ),
     
+    path(
+    "producao/analisar/",
+    analisar_pedidos_producao,
+    name="analisar_pedidos_producao"
+),
+    
+    path(
+    "producao/autorizar-op/",
+    autorizar_op,
+    name="autorizar_op"
+),
+
+path(
+    "producao/autorizar-rc/",
+    autorizar_rc,
+    name="autorizar_rc"
+),
 ]

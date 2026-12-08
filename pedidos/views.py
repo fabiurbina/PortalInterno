@@ -5,7 +5,8 @@ from django.contrib.auth.decorators import login_required
 from .omie_service import (listar_ops, consultar_produto,consultar_op,listar_locais_estoque,
 consultar_pedido, extrair_numero_pedido, 
 listar_lotes,listar_quarentena, listar_entradas_com_fornecedor, settings, 
-buscar_cliente_cnpj,consultar_estrutura)
+buscar_cliente_cnpj,consultar_estrutura,processar_pedidos_etapa_20,criar_ordem_producao,
+    criar_requisicao_compra, verificar_op_aberta)
 from django.contrib import messages
 from django.utils import timezone
 from django.http import JsonResponse, HttpResponseForbidden
@@ -6037,4 +6038,340 @@ def editar_reuniao(request, reuniao_id):
         "editar_reuniao.html",
         {"reuniao": reuniao}
     )
+    
 
+from pedidos.omie_service import processar_pedidos_etapa_20
+
+
+def analisar_pedidos_producao(request):
+    grupos = []
+    erro = None
+
+    if request.method == "POST":
+        try:
+            resultado = processar_pedidos_etapa_20()
+
+            if resultado is not None and not resultado.empty:
+                grupos = agrupar_resultado_producao(resultado)
+
+        except Exception as e:
+            erro = str(e)
+
+    return render(
+        request,
+        "analisar_pedidos_producao.html",
+        {
+            "grupos": grupos,
+            "total": len(grupos),
+            "erro": erro,
+        }
+    )
+
+    
+
+def obter_produto_autorizado(codigo_pedido, codigo_produto):
+
+    df = processar_pedidos_etapa_20()
+
+    if df is None or df.empty:
+        raise Exception("Nenhum dado encontrado na análise.")
+
+    produto = df[
+        (df["codigo_pedido"].astype(str) == str(codigo_pedido)) &
+        (df["codigo_produto"].astype(str) == str(codigo_produto))
+    ].copy()
+
+    if produto.empty:
+        raise Exception("Produto não encontrado no pedido.")
+
+    return produto
+
+
+
+
+@require_POST
+def autorizar_op(request):
+
+    codigo_pedido = request.POST.get("codigo_pedido")
+    codigo_produto = request.POST.get("codigo_produto")
+
+    tipo_operacao = request.POST.get(
+        "tipo_operacao", "ENVASE_MANUAL"
+    )
+
+    peso_limite = request.POST.get(
+        "peso_limite_batida", 350
+    )
+
+    try:
+        if not codigo_pedido or not codigo_produto:
+            raise Exception("Pedido ou produto não informado.")
+
+        df_produto = obter_produto_autorizado(
+            codigo_pedido,
+            codigo_produto
+        )
+
+        if "status" not in df_produto.columns:
+            raise Exception("Status do produto não encontrado.")
+
+        status = (
+            df_produto["status"]
+            .astype(str)
+            .str.upper()
+            .str.strip()
+        )
+
+        if not status.eq("OK").all():
+            raise Exception(
+                "OP bloqueada: existem componentes sem estoque suficiente "
+                "ou com erro de consulta."
+            )
+
+        # Valida a modalidade de produção
+        if tipo_operacao not in ["ENVASE_MANUAL", "BATIDA_INTERNA"]:
+            raise Exception("Modalidade de produção inválida.")
+
+        if tipo_operacao == "BATIDA_INTERNA":
+            try:
+                peso_limite = float(peso_limite)
+            except (TypeError, ValueError):
+                raise Exception("Peso limite inválido.")
+
+            if peso_limite <= 0:
+                raise Exception("O peso limite deve ser maior que zero.")
+
+        # Cria as OPs usando os identificadores determinísticos
+        resultado = criar_ordem_producao(
+            df_produto,
+            tipo_operacao=tipo_operacao,
+            peso_limite_batida=peso_limite
+        )
+
+        if resultado.get("sucesso"):
+
+            messages.success(
+                request,
+                f"OP autorizada e enviada ao Omie. "
+                f"Quantidade de OPs: {resultado['numero_ops']}."
+            )
+
+        else:
+
+            ops_criadas = resultado.get("ops_criadas", [])
+
+            if ops_criadas:
+                messages.warning(
+                    request,
+                    f"Foram criadas {len(ops_criadas)} OP(s), "
+                    "mas ocorreu uma falha durante o processamento. "
+                    "Verifique no Omie antes de tentar novamente."
+                )
+
+            messages.error(
+                request,
+                f"Erro ao abrir OP: {resultado.get('erro')}"
+            )
+
+    except Exception as e:
+        messages.error(request, str(e))
+
+    return redirect("/producao/analisar/")
+
+
+
+
+@require_POST
+def autorizar_rc(request):
+
+    codigo_pedido = request.POST.get("codigo_pedido")
+    codigo_produto = request.POST.get("codigo_produto")
+
+    modo_rc = request.POST.get("modo_rc", "todos")
+
+    componentes_selecionados = request.POST.getlist(
+        "componentes_selecionados"
+    )
+
+    try:
+        df_produto = obter_produto_autorizado(
+            codigo_pedido,
+            codigo_produto
+        )
+
+        if "comprar" not in df_produto.columns:
+            raise Exception("Dados de compra não encontrados.")
+
+        df_faltantes = df_produto[
+            pd.to_numeric(
+                df_produto["comprar"],
+                errors="coerce"
+            ).fillna(0) > 0
+        ].copy()
+
+        if df_faltantes.empty:
+            raise Exception(
+                "Este produto não possui componentes pendentes de compra."
+            )
+
+        # Define quais componentes serão enviados
+        if modo_rc == "selecionados":
+
+            if not componentes_selecionados:
+                raise Exception(
+                    "Selecione pelo menos um componente para comprar."
+                )
+
+            # Confere se os códigos selecionados realmente possuem falta
+            def normalizar_codigo(valor):
+                if pd.isna(valor):
+                    return ""
+
+                return str(int(float(str(valor).replace(",", "."))))
+
+
+            codigos_validos = set(
+                df_faltantes["idProdMalha"].apply(normalizar_codigo)
+            )
+
+            codigos_recebidos = set(
+                normalizar_codigo(codigo)
+                for codigo in componentes_selecionados
+            )
+
+            if not codigos_recebidos.issubset(codigos_validos):
+                raise Exception(
+                    "Um ou mais componentes selecionados são inválidos "
+                    "ou não possuem necessidade de compra."
+                )
+
+            df_autorizados = df_faltantes[
+                df_faltantes["idProdMalha"].apply(normalizar_codigo).isin(
+                    codigos_recebidos
+                )
+            ].copy()
+
+        elif modo_rc == "todos":
+
+            df_autorizados = df_faltantes.copy()
+
+        else:
+            raise Exception("Modo de requisição inválido.")
+
+        resultado = criar_requisicao_compra(
+            df_autorizados
+        )
+
+        if resultado.get("sucesso"):
+            messages.success(
+                request,
+                "Requisição enviada ao Omie com sucesso."
+            )
+        else:
+            messages.error(
+                request,
+                f"Erro ao gerar RC: {resultado.get('erro')}"
+            )
+
+    except Exception as e:
+        messages.error(request, str(e))
+
+    return redirect("/producao/analisar/")
+
+
+
+
+
+def agrupar_resultado_producao(df):
+
+    if df is None or df.empty:
+        return []
+
+    grupos = []
+
+    for (codigo_pedido, codigo_produto), itens in df.groupby(
+        ["codigo_pedido", "codigo_produto"],
+        sort=False
+    ):
+        componentes = itens.to_dict("records")
+
+        numero_pedido = componentes[0].get("numero_pedido")
+
+        # PRIMEIRO: verifica se já existe OP aberta
+        verificacao_op = verificar_op_aberta(
+            codigo_produto,
+            numero_pedido
+        )
+
+        op_existente = (
+            verificacao_op
+            if verificacao_op.get("existe")
+            else None
+        )
+
+        # Se já existe OP, não analisamos estoque nem necessidade de RC
+        if op_existente:
+            acao = "OP_EXISTENTE"
+            total_faltantes = 0
+
+        else:
+            # SEGUNDO: somente sem OP aberta, valida os materiais
+            status = itens["status"].astype(str).str.upper()
+
+            estrutura_valida = not status.isin([
+                "SEM_ESTRUTURA",
+                "ERRO_CONSULTA"
+            ]).any()
+
+            estoque_com_erro = status.isin([
+                "ERRO_CONSULTA_ESTOQUE"
+            ]).any()
+
+            tem_falta = (
+                pd.to_numeric(
+                    itens.get("comprar", 0),
+                    errors="coerce"
+                ).fillna(0) > 0
+            ).any()
+
+            todos_ok = status.eq("OK").all()
+
+            if not estrutura_valida or estoque_com_erro:
+                acao = None
+            elif todos_ok:
+                acao = "OP"
+            elif tem_falta:
+                acao = "RC"
+            else:
+                acao = None
+
+            total_faltantes = sum(
+                1 for item in componentes
+                if float(item.get("comprar") or 0) > 0
+            )
+
+        grupos.append({
+            "codigo_pedido": codigo_pedido,
+            "codigo_produto": codigo_produto,
+            "numero_pedido": numero_pedido,
+            "codigo_cliente": componentes[0].get("codigo_cliente"),
+            "nome_cliente": componentes[0].get("nome_cliente"),
+            "descricao_produto": componentes[0].get("descricao_produto"),
+            "componentes": componentes,
+            "total_componentes": len(componentes),
+            "total_faltantes": total_faltantes,
+            "acao": acao,
+            "op_existente": op_existente,
+            "erro_consulta_op": (
+                verificacao_op.get("mensagem")
+                if verificacao_op.get("erro")
+                else None
+            ),
+        })
+
+    return grupos
+
+
+
+
+    
