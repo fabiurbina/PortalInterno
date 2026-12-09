@@ -8,7 +8,7 @@
     max-width: 1500px;
     margin: 0 auto;
     padding: 22px;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .production-page * {
@@ -24,14 +24,14 @@
 
 .production-page .eyebrow {
     color: #718096;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.3px;
+    letter-spacing: 1.1px;
 }
 
 .production-page h2 {
     color: #173b63;
-    font-size: 25px;
+    font-size: 28px;
     font-weight: 750;
     margin: 5px 0;
 }
@@ -39,7 +39,7 @@
 .production-page .subtitle,
 .production-page .description {
     color: #718096;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .production-page .card-section {
@@ -53,7 +53,7 @@
 
 .production-page .section-title {
     color: #173b63;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 750;
     margin-bottom: 5px;
 }
@@ -122,7 +122,7 @@
 
 .production-page .mode-box p {
     color: #718096;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.5;
     margin: 0 0 10px;
 }
@@ -143,7 +143,7 @@
 
 .production-page .field-label {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     margin-bottom: 7px;
 }
@@ -154,8 +154,8 @@
     padding: 9px 11px;
     border: 1px solid #dce3eb;
     border-radius: 7px;
-    font-size: 13px;
-    min-height: 38px;
+    font-size: 15px;
+    min-height: 42px;
 }
 
 .production-page .rule-row {
@@ -172,13 +172,13 @@
 }
 
 .production-page .rule-label {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
 .production-page .rule-help {
     color: #8391a2;
-    font-size: 11px;
+    font-size: 13px;
     margin-top: 3px;
 }
 
@@ -196,7 +196,7 @@
     border-radius: 8px;
     padding: 13px;
     color: #536579;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.6;
 }
 
@@ -210,7 +210,7 @@
 .production-page .btn {
     border-radius: 7px;
     padding: 7px 13px;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     border: 1px solid transparent;
@@ -263,6 +263,23 @@
     margin-top: 4px;
 }
 
+.production-page .total-analisados {
+    display: inline-block;
+    margin: 12px 0 16px;
+    padding: 10px 14px;
+    background: #f4f7fa;
+    border: 1px solid #e2eaf3;
+    border-radius: 8px;
+    color: #536579;
+    font-size: 14px;
+}
+
+.production-page .total-analisados strong {
+    color: #173b63;
+    font-size: 19px;
+    margin-left: 5px;
+}
+
 .production-page .table-wrap {
     overflow-x: auto;
 }
@@ -275,16 +292,26 @@
 .production-page th {
     background: #f4f7fa;
     color: #536579;
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
     text-align: left;
-    padding: 11px;
+    padding: 14px 12px;
 }
 
 .production-page td {
     border-bottom: 1px solid #edf0f4;
-    padding: 11px;
-    font-size: 12px;
+    padding: 14px 12px;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.production-page td strong {
+    color: #173b63;
+    font-size: 15px;
+}
+
+.production-page td small {
+    font-size: 13px;
 }
 
 .production-page .status-ok {
@@ -312,6 +339,17 @@
     border: 1px solid #edf0f4;
 }
 
+.production-page details summary {
+    font-size: 14px;
+    padding: 5px 0;
+}
+
+.production-page details td,
+.production-page details th {
+    font-size: 13px;
+    padding: 12px;
+}
+
 .production-page .painel-rc td {
     background: #fbfcfe;
     padding: 14px;
@@ -321,8 +359,9 @@
     display: inline-block;
     border-radius: 20px;
     padding: 4px 8px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
+    padding: 6px 10px;
 }
 
 .production-page .empty-state {
@@ -357,407 +396,28 @@
         flex-direction: column;
         gap: 8px;
     }
-}
 
-/* ===== Identidade visual MRP / Ordem de Produção ===== */
-.production-page {
-    --mrp-navy: #102a43;
-    --mrp-blue: #174a73;
-    --mrp-blue-2: #21618f;
-    --mrp-cyan: #20a4b8;
-    --mrp-green: #16845b;
-    --mrp-ink: #243746;
-    --mrp-muted: #718096;
-    --mrp-line: #dbe4ec;
-    --mrp-surface: #ffffff;
-    --mrp-bg: #f2f6fa;
-    max-width: 1600px;
-    padding: 26px;
-    color: var(--mrp-ink);
-    background: var(--mrp-bg);
-    border-radius: 16px;
-    font-family: "Segoe UI", Inter, Arial, sans-serif;
-    font-size: 13px;
-}
-
-.production-page .heading {
-    position: relative;
-    overflow: hidden;
-    padding: 25px 28px;
-    margin: -26px -26px 22px;
-    color: #fff;
-    background: linear-gradient(115deg, #102a43 0%, #174a73 62%, #176b83 100%);
-    border-radius: 15px 15px 10px 10px;
-    box-shadow: 0 8px 22px rgba(16, 42, 67, .16);
-}
-
-.production-page .heading::after {
-    content: "MRP";
-    position: absolute;
-    right: 28px;
-    bottom: -28px;
-    color: rgba(255,255,255,.055);
-    font-size: 112px;
-    line-height: 1;
-    font-weight: 900;
-    letter-spacing: -7px;
-    pointer-events: none;
-}
-
-.production-page .heading > div,
-.production-page .heading > span {
-    position: relative;
-    z-index: 1;
-}
-
-.production-page .eyebrow {
-    color: #9ed7e3;
-    font-size: 10px;
-    letter-spacing: 1.8px;
-}
-
-.production-page h2 {
-    color: #fff;
-    font-size: 27px;
-    letter-spacing: -.5px;
-    margin: 7px 0;
-}
-
-.production-page .subtitle {
-    color: rgba(255,255,255,.78);
-    font-size: 12px;
-}
-
-.production-page .heading > .description {
-    color: #d8edf2;
-    border: 1px solid rgba(255,255,255,.22);
-    background: rgba(255,255,255,.09);
-    border-radius: 30px;
-    padding: 8px 12px;
-    font-weight: 700;
-}
-
-.production-page .card-section {
-    border: 1px solid var(--mrp-line);
-    border-radius: 12px;
-    padding: 21px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 12px rgba(16, 42, 67, .045);
-}
-
-.production-page .section-title {
-    display: flex;
-    align-items: center;
-    color: var(--mrp-navy);
-    font-size: 15px;
-    letter-spacing: -.15px;
-}
-
-.production-page .step {
-    width: 27px;
-    height: 27px;
-    color: #fff;
-    background: var(--mrp-blue);
-    border-radius: 8px;
-    font-size: 10px;
-    box-shadow: 0 3px 7px rgba(23,74,115,.18);
-}
-
-.production-page .description {
-    color: #778899;
-    line-height: 1.55;
-}
-
-.production-page .mode-box {
-    border: 1px solid #d8e2eb;
-    border-radius: 11px;
-    min-height: 145px;
-    padding: 19px;
-    transition: border-color .18s, box-shadow .18s, transform .18s;
-}
-
-.production-page .mode-option:hover .mode-box {
-    border-color: #8eb5d1;
-    transform: translateY(-1px);
-}
-
-.production-page .mode-option input:checked + .mode-box {
-    border: 1.5px solid var(--mrp-green);
-    background: #f2faf6;
-    box-shadow: inset 4px 0 0 var(--mrp-green), 0 4px 13px rgba(22,132,91,.08);
-}
-
-.production-page .mode-icon {
-    font-size: 21px;
-}
-
-.production-page .mode-box h4 {
-    color: var(--mrp-navy);
-    font-size: 14px;
-}
-
-.production-page .mode-tag {
-    background: #e2f3eb;
-    color: #16734e;
-    border-radius: 5px;
-    letter-spacing: .35px;
-    padding: 5px 8px;
-}
-
-.production-page .form-control {
-    max-width: 360px;
-    border: 1px solid #cbd8e3;
-    border-radius: 8px;
-    background: #fbfdff;
-    color: var(--mrp-ink);
-    min-height: 41px;
-}
-
-.production-page .form-control:focus {
-    outline: none;
-    border-color: var(--mrp-blue-2);
-    box-shadow: 0 0 0 3px rgba(33,97,143,.12);
-}
-
-.production-page .rule-row {
-    padding: 14px 2px;
-}
-
-.production-page .rule-label {
-    color: #2e4659;
-    font-size: 12px;
-}
-
-.production-page .switch {
-    width: 39px;
-    height: 20px;
-    accent-color: var(--mrp-green);
-}
-
-.production-page .info-box {
-    background: #f1f7fb;
-    border: 1px solid #d8e7f1;
-    border-left: 4px solid var(--mrp-cyan);
-    border-radius: 8px;
-    color: #486174;
-}
-
-.production-page .actions {
-    margin: 20px 0 24px;
-}
-
-.production-page .btn {
-    border-radius: 7px;
-    padding: 9px 15px;
-    font-size: 11px;
-    letter-spacing: .15px;
-}
-
-.production-page .btn-primary {
-    background: var(--mrp-blue);
-    box-shadow: 0 3px 8px rgba(23,74,115,.16);
-}
-
-.production-page .btn-primary:hover {
-    background: #0f385a;
-    transform: translateY(-1px);
-}
-
-.production-page .btn-secondary {
-    background: #fff;
-    border-color: #cbd8e3;
-}
-
-.production-page .stats {
-    gap: 13px;
-    margin: 18px 0 20px;
-}
-
-.production-page .stat-box {
-    position: relative;
-    overflow: hidden;
-    min-height: 88px;
-    padding: 15px 16px;
-    background: #fff;
-    border: 1px solid var(--mrp-line);
-    border-radius: 10px;
-}
-
-.production-page .stat-box::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: var(--mrp-blue-2);
-}
-
-.production-page .stat-box:nth-child(2)::before { background: #20a4b8; }
-.production-page .stat-box:nth-child(3)::before { background: #d18b35; }
-.production-page .stat-box:nth-child(4)::before { background: #16845b; }
-
-.production-page .stat-label {
-    color: #75889a;
-    font-size: 9px;
-    letter-spacing: .8px;
-}
-
-.production-page .stat-value {
-    color: var(--mrp-navy);
-    font-size: 25px;
-    line-height: 1.2;
-}
-
-.production-page .table-wrap {
-    border: 1px solid var(--mrp-line);
-    border-radius: 10px;
-    background: #fff;
-}
-
-.production-page table {
-    border-collapse: separate;
-    border-spacing: 0;
-}
-
-.production-page > .card-section:last-child > .table-wrap > table > thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: #eaf1f6;
-    color: #405b70;
-    font-size: 9px;
-    letter-spacing: .65px;
-    border-bottom: 1px solid #d6e1e9;
-    white-space: nowrap;
-}
-
-.production-page th {
-    padding: 13px 11px;
-}
-
-.production-page td {
-    padding: 13px 11px;
-    color: #344b5e;
-    vertical-align: middle;
-}
-
-.production-page > .card-section:last-child > .table-wrap > table > tbody > tr:hover > td {
-    background: #f7fafc;
-}
-
-.production-page .status {
-    border-radius: 5px;
-    padding: 5px 8px;
-    font-size: 9px;
-    letter-spacing: .15px;
-    white-space: nowrap;
-}
-
-.production-page .status-ok {
-    background: #e2f3e9;
-    color: #16734e;
-}
-
-.production-page .status-buy {
-    background: #fff0e2;
-    color: #a9561e;
-}
-
-.production-page .status-neutral {
-    background: #edf2f6;
-    color: #526879;
-}
-
-.production-page .status-error {
-    background: #fde9e7;
-    color: #a8322d;
-}
-
-.production-page details summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
-    background: #eef5fa;
-    border: 1px solid #d9e6ef;
-    border-radius: 6px;
-    color: var(--mrp-blue) !important;
-    font-size: 10px;
-}
-
-.production-page details[open] summary {
-    background: #e4eff7;
-}
-
-.production-page details table {
-    border-collapse: collapse;
-    border: 1px solid #e2eaf0;
-    border-radius: 7px;
-    overflow: hidden;
-}
-
-.production-page details table th {
-    background: #f1f5f8;
-}
-
-.production-page .painel-rc td {
-    background: #f6f9fc;
-}
-
-.production-page .empty-state {
-    background: #f8fafc;
-    border: 1px dashed #cbd8e3;
-    border-radius: 9px;
-}
-
-@media (max-width: 700px) {
-    .production-page {
-        padding: 12px;
-        border-radius: 10px;
-    }
-    .production-page .heading {
-        margin: -12px -12px 16px;
-        padding: 20px 17px;
-    }
-    .production-page .heading::after {
-        right: 10px;
-        font-size: 75px;
-    }
     .production-page h2 {
-        font-size: 22px;
+        font-size: 24px;
     }
-    .production-page .heading > .description {
-        align-self: flex-start;
-    }
+
     .production-page .card-section {
         padding: 15px;
     }
-    .production-page .stats {
-        gap: 8px;
-    }
-    .production-page .stat-box {
-        min-height: 78px;
-        padding: 12px;
-    }
-    .production-page .stat-value {
-        font-size: 21px;
-    }
 }
-
 </style>
 
 <div class="production-page">
 
     <div class="heading">
         <div>
-            <div class="eyebrow">PORTAL INTERNO / MRP / CONTROLE INDUSTRIAL</div>
-            <h2>MRP · Planejamento de Produção</h2>
+            <div class="eyebrow">PORTAL INTERNO / PRODUÇÃO</div>
+            <h2>Planejamento de Produção</h2>
             <div class="subtitle">
-                Análise de demanda, disponibilidade de materiais e liberação de ordens de produção.
+                Configure a operação, valide os materiais e prepare as ordens de produção.
             </div>
         </div>
-        <span class="description">CENTRO DE CONTROLE · PRODUÇÃO</span>
+        <span class="description">Módulo operacional</span>
     </div>
 
     <form id="formProducao" method="POST">
@@ -906,23 +566,8 @@
             Cada produto aparece uma única vez. Expanda para consultar seus componentes.
         </div>
 
-        <div class="stats">
-            <div class="stat-box">
-                <div class="stat-label">PRODUTOS ANALISADOS</div>
-                <div class="stat-value">{{ total|default:0 }}</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">COMPONENTES</div>
-                <div class="stat-value">—</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">COM FALTA</div>
-                <div class="stat-value">—</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">OPs GERADAS</div>
-                <div class="stat-value">—</div>
-            </div>
+        <div class="total-analisados">
+            Produtos analisados: <strong>{{ total|default:0 }}</strong>
         </div>
 
         {% if erro %}<div class="info-box">{{ erro }}</div>{% endif %}
