@@ -3,6 +3,7 @@ from multiprocessing.util import info
 import requests
 from django.conf import settings
 from django.core.cache import cache
+from sqlalchemy.engine import url
 from .mysql_service import consultar_status_qualidade
 import pandas as pd 
 
@@ -1567,3 +1568,166 @@ def verificar_op_aberta(codigo_produto, codigo_pedido):
             }
 
     return {"existe": False}
+
+
+
+
+
+def extrair_produto_omie(codigo_produto, colunas_desejadas=None):
+
+    payload = {
+        "call": "ConsultarProduto",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{"codigo": codigo_produto}]
+    }
+    
+    OMIE_API_URL_PROD="https://app.omie.com.br/api/v1/geral/produtos/"
+    
+    headers = {
+    "Content-Type": "application/json"
+    }
+
+    response = requests.post(OMIE_API_URL_PROD, headers=headers, json=payload)
+
+    if response.status_code != 200:
+        raise Exception(response.text)
+
+    data = response.json()
+
+    if "faultstring" in data:
+        raise Exception(data["faultstring"])
+
+    df = pd.json_normalize([data])
+
+    df = df.astype(object).where(pd.notnull(df), None)
+    df.columns = [c.replace(".", "_") for c in df.columns]
+
+    if colunas_desejadas:
+        colunas_existentes = [
+            c for c in colunas_desejadas if c in df.columns
+        ]
+        df = df[colunas_existentes]
+
+    return df.to_dict(orient="records")
+
+
+
+def consultar_lote(nCodProd, nIdLocal=0, colunas_desejadas=None):
+
+    payload = {
+        "call": "ConsultarLote",
+        "app_key": settings.OMIE_APP_KEY,
+        "app_secret": settings.OMIE_APP_SECRET,
+        "param": [{
+            "nCodProd": int(nCodProd),
+            "cCodIntProd": "",
+            "nIdLocal": int(nIdLocal)
+        }]
+    }
+    
+    OMIE_API_URL_LOTE="https://app.omie.com.br/api/v1/produtos/produtoslote/"
+    
+    headers = {
+    "Content-Type": "application/json"
+    }
+
+    response = requests.post(OMIE_API_URL_LOTE, headers=headers, json=payload)
+
+    if response.status_code != 200:
+        raise Exception(response.text)
+
+    data = response.json()
+
+    if "faultstring" in data:
+        raise Exception(data["faultstring"])
+
+    registros = []
+
+    ident = data.get("ident", {})
+
+    for lote in data.get("lotes", []):
+        registros.append({**ident, **lote})
+
+    df = pd.DataFrame(registros)
+
+    if df.empty:
+        return []
+
+    df.columns = [c.replace(".", "_") for c in df.columns]
+
+    for coluna in ["dDataFabricacao", "dDataValidade"]:
+        if coluna in df.columns:
+            df[coluna] = (
+                pd.to_datetime(
+                    df[coluna],
+                    format="%d/%m/%Y",
+                    errors="coerce"
+                ).dt.strftime("%Y-%m-%d")
+            )
+
+    if colunas_desejadas:
+        df = df[
+            [c for c in colunas_desejadas if c in df.columns]
+        ]
+
+    return df.to_dict(orient="records")
+
+
+
+
+def buscar_fornecedores(termo):
+
+    pagina = 1
+    fornecedores_encontrados = []
+
+    termo = termo.strip().lower()
+
+    if len(termo) < 3:
+        return []
+
+    while True:
+
+        payload = {
+            "call": "ListarClientes",
+            "app_key": settings.OMIE_APP_KEY,
+            "app_secret": settings.OMIE_APP_SECRET,
+            "param": [{
+                "pagina": pagina,
+                "registros_por_pagina": 50,
+                "apenas_importado_api": "N"
+            }]
+        }
+
+        response = requests.post(
+            "https://app.omie.com.br/api/v1/geral/clientes/",
+            json=payload
+        )
+
+        response.raise_for_status()
+
+        dados = response.json()
+
+        if "faultstring" in dados:
+            raise Exception(dados["faultstring"])
+
+        clientes = dados.get("clientes_cadastro", [])
+
+        for cliente in clientes:
+
+            nome = cliente.get("razao_social", "")
+
+            if termo in nome.lower():
+
+                fornecedores_encontrados.append({
+                    "codigo": cliente.get("codigo_cliente_omie"),
+                    "nome": nome,
+                    "cnpj": cliente.get("cnpj_cpf")
+                })
+
+        if pagina >= dados.get("total_de_paginas", 1):
+            break
+
+        pagina += 1
+
+    return fornecedores_encontrados

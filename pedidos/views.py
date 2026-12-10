@@ -6,7 +6,7 @@ from .omie_service import (listar_ops, consultar_produto,consultar_op,listar_loc
 consultar_pedido, extrair_numero_pedido, 
 listar_lotes,listar_quarentena, listar_entradas_com_fornecedor, settings, 
 buscar_cliente_cnpj,consultar_estrutura,processar_pedidos_etapa_20,criar_ordem_producao,
-    criar_requisicao_compra, verificar_op_aberta)
+    criar_requisicao_compra, verificar_op_aberta,buscar_fornecedores)
 from django.contrib import messages
 from django.utils import timezone
 from django.http import JsonResponse, HttpResponseForbidden
@@ -81,6 +81,8 @@ from .models import ContaHostinger,ReuniaoAgenda, ParticipanteReuniao, Participa
 from django.http import FileResponse
 from .agente_comercial import agente_comercial
 import logging
+
+from .services.etiquetas_service import buscar_etiquetas
 
 
 logger = logging.getLogger(__name__)
@@ -6373,5 +6375,61 @@ def agrupar_resultado_producao(df):
 
 
 
+def etiquetas_view(request):
+
+    produtos = []
+    erro = None
+    codigo_produto = ""
+
+    if request.method == "POST":
+
+        codigo_produto = request.POST.get(
+            "codigo_produto", ""
+        ).strip()
+
+        if codigo_produto:
+            try:
+                produtos = buscar_etiquetas(codigo_produto)
+
+                if not produtos:
+                    erro = "Nenhum produto ou lote encontrado."
+
+            except Exception as e:
+                erro = f"Erro ao consultar produto: {str(e)}"
+
+        else:
+            erro = "Informe o código do produto."
+
+    return render(
+        request,
+        "etiquetas.html",
+        {
+            "produtos": produtos,
+            "erro": erro,
+            "codigo_produto": codigo_produto,
+        }
+    )
 
     
+
+def buscar_fornecedores_view(request):
+
+    termo = request.GET.get("q", "").strip()
+
+    if len(termo) < 3:
+        return JsonResponse([], safe=False)
+
+    try:
+        fornecedores = buscar_fornecedores(termo)
+
+        return JsonResponse(
+            fornecedores,
+            safe=False,
+            json_dumps_params={"ensure_ascii": False}
+        )
+
+    except Exception as e:
+        return JsonResponse(
+            {"erro": str(e)},
+            status=500
+        )

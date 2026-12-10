@@ -63,6 +63,8 @@ from .views import (
     analisar_pedidos_producao,
     autorizar_op,
     autorizar_rc,
+    etiquetas_view,
+    buscar_fornecedores_view
     
 )
 
@@ -500,5 +502,17 @@ path(
     "producao/autorizar-rc/",
     autorizar_rc,
     name="autorizar_rc"
+),
+
+    path(
+        "etiquetas/",
+        etiquetas_view,
+        name="etiquetas"
+    ),
+    
+    path(
+    "buscar-fornecedores/",
+    buscar_fornecedores_view,
+    name="buscar_fornecedores"
 ),
 ]

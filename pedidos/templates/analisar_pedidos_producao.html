@@ -22,6 +22,27 @@
     margin-bottom: 22px;
 }
 
+.production-page .back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #173b63;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.production-page .back-button:hover {
+    background: #f4f7fa;
+    color: #24527f;
+}
+
 .production-page .eyebrow {
     color: #718096;
     font-size: 11px;
@@ -411,6 +432,9 @@
 
     <div class="heading">
         <div>
+            <button type="button" class="back-button" onclick="history.back()">
+                ← Voltar
+            </button>
             <div class="eyebrow">PORTAL INTERNO / PRODUÇÃO</div>
             <h2>Planejamento de Produção</h2>
             <div class="subtitle">

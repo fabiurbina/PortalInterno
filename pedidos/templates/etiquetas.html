@@ -1,0 +1,1209 @@
+
+<style>
+    .et-page {
+        background: #f4f6f9;
+        min-height: 85vh;
+        padding: 28px;
+        color: #263445;
+        font-family: Arial, sans-serif;
+    }
+
+    .et-header {
+        background: linear-gradient(115deg, #142d48, #244e75);
+        color: white;
+        padding: 27px 30px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 5px 15px rgba(20,45,72,.12);
+    }
+
+    .et-header h2 {
+        font-size: 23px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .et-header p {
+        margin: 0;
+        color: #d5e1ed;
+        font-size: 13px;
+    }
+
+    .et-btn-voltar {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 15px;
+        margin-bottom: 12px;
+        border: 1px solid #dce3eb;
+        border-radius: 7px;
+        background: #fff;
+        color: #244e75;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .et-btn-voltar:hover {
+        background: #f2f6fa;
+    }
+
+    .et-header-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 12px;
+        background: rgba(255,255,255,.13);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+    }
+
+    .et-card {
+        background: white;
+        border: 1px solid #e5eaf0;
+        border-radius: 11px;
+        padding: 23px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 8px rgba(25,45,70,.035);
+    }
+
+    .et-section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #243b53;
+        margin-bottom: 5px;
+    }
+
+    .et-section-subtitle {
+        font-size: 12px;
+        color: #8290a0;
+        margin-bottom: 19px;
+    }
+
+    .et-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #536477;
+        margin-bottom: 8px;
+    }
+
+    .et-input {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #dce3eb;
+        border-radius: 7px;
+        padding: 0 13px;
+        outline: none;
+        font-size: 13px;
+        box-sizing: border-box;
+        background: white;
+    }
+
+    .et-input:focus {
+        border-color: #356b9b;
+        box-shadow: 0 0 0 3px rgba(53,107,155,.10);
+    }
+
+    .et-btn {
+        height: 43px;
+        padding: 0 22px;
+        border: none;
+        border-radius: 7px;
+        background: #204c73;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .et-btn:hover {
+        background: #153956;
+    }
+
+    .et-btn:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .et-btn-print {
+        background: #16704e;
+        height: 40px;
+    }
+
+    .et-btn-print:hover {
+        background: #10563b;
+    }
+
+    .et-search-row {
+        display: grid;
+        grid-template-columns: minmax(220px, 430px) auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .et-alert {
+        padding: 13px 16px;
+        border-radius: 7px;
+        margin-top: 17px;
+        background: #fff5e5;
+        border: 1px solid #f4dfb8;
+        color: #875b17;
+        font-size: 13px;
+    }
+
+    .et-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .et-stat {
+        background: white;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        padding: 17px 19px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .et-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 9px;
+        background: #edf3f9;
+        color: #24547d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .et-stat-label {
+        font-size: 11px;
+        color: #8290a0;
+        margin-bottom: 5px;
+    }
+
+    .et-stat-value {
+        font-size: 19px;
+        font-weight: 700;
+        color: #243b53;
+    }
+
+    /* FORNECEDOR */
+
+    .et-fornecedor-container {
+        position: relative;
+        max-width: 600px;
+    }
+
+    .et-sugestoes {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #dce3eb;
+        border-radius: 7px;
+        z-index: 1000;
+        box-shadow: 0 5px 15px rgba(0,0,0,.10);
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .et-sugestao-item {
+        padding: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #edf0f3;
+        font-size: 13px;
+    }
+
+    .et-sugestao-item:hover {
+        background: #f2f6fa;
+    }
+
+    .et-sugestao-nome {
+        font-weight: 700;
+        color: #263445;
+    }
+
+    .et-sugestao-cnpj {
+        font-size: 11px;
+        color: #8290a0;
+        margin-top: 4px;
+    }
+
+    .et-fornecedor-confirmado {
+        display: none;
+        margin-top: 12px;
+        padding: 12px 14px;
+        border: 1px solid #cce8d8;
+        background: #edf8f1;
+        color: #17633f;
+        border-radius: 7px;
+        font-size: 12px;
+    }
+
+    .et-status-fornecedor {
+        font-size: 11px;
+        color: #8290a0;
+        margin-top: 8px;
+    }
+
+    /* PRÉ-VISUALIZAÇÃO */
+
+    .et-preview-area {
+        background: #edf1f5;
+        border: 1px solid #e1e7ed;
+        border-radius: 10px;
+        padding: 30px 15px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+    }
+
+    .et-label-card {
+        background: white;
+        padding: 12px;
+        border-radius: 9px;
+        border: 1px solid #e1e7ed;
+        box-shadow: 0 3px 10px rgba(20,45,72,.07);
+    }
+
+    .et-label-caption {
+        font-size: 11px;
+        color: #778697;
+        margin-bottom: 9px;
+        font-weight: 700;
+    }
+
+    /* ETIQUETA FÍSICA - 100 X 50 MM */
+
+    .et-etiqueta {
+        width: 100mm;
+        height: 50mm;
+        box-sizing: border-box;
+        background: white;
+        color: #111;
+        padding: 3mm;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: Arial, Helvetica, sans-serif;
+        border: 1px solid #ddd;
+    }
+
+    .et-etiqueta-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #222;
+        padding-bottom: 1.5mm;
+    }
+
+    .et-marca {
+        font-size: 14pt;
+        font-weight: 900;
+        letter-spacing: 1px;
+    }
+
+    .et-familia {
+        font-size: 7pt;
+        font-weight: bold;
+        text-align: right;
+        max-width: 45%;
+    }
+
+    .et-descricao {
+        font-size: 13pt;
+        font-weight: 800;
+        line-height: 1.05;
+        margin-top: 1.5mm;
+        max-height: 10mm;
+        overflow: hidden;
+    }
+
+    .et-codigo {
+        font-size: 8pt;
+        margin-top: 1mm;
+    }
+
+    .et-dados {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3mm;
+        margin-top: 2mm;
+    }
+
+    .et-campo-label {
+        font-size: 7pt;
+        font-weight: bold;
+        color: #555;
+    }
+
+    .et-campo-valor {
+        font-size: 12pt;
+        font-weight: 800;
+        margin-top: 1mm;
+    }
+
+    .et-validade {
+        font-size: 16pt;
+        font-weight: 900;
+    }
+
+    .et-fornecedor-area {
+        margin-top: 1.5mm;
+        overflow: visible;
+    }
+
+    .et-fornecedor {
+        display: block;
+        font-size: 7pt;
+        font-weight: 800;
+        line-height: 1.15;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
+        max-height: none;
+    }
+
+    .et-barcode {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 0;
+        overflow: hidden;
+        margin-top: 1mm;
+    }
+
+    .et-barcode svg {
+        width: 85mm;
+        max-width: 100%;
+        max-height: 12mm;
+    }
+
+    .et-footer {
+        border-top: 1px solid #222;
+        padding-top: 1mm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 6.5pt;
+        font-weight: bold;
+    }
+
+    .et-empty {
+        text-align: center;
+        padding: 35px 15px;
+        color: #8996a5;
+        font-size: 13px;
+    }
+
+    @media(max-width: 700px) {
+        .et-page {
+            padding: 12px;
+        }
+
+        .et-header {
+            padding: 20px;
+        }
+
+        .et-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .et-search-row {
+            grid-template-columns: 1fr;
+        }
+
+        .et-preview-area {
+            overflow-x: auto;
+            justify-content: flex-start;
+        }
+    }
+    .et-lote-selecao {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 9px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #34495e;
+        cursor: pointer;
+    }
+
+    .et-lote-checkbox {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .et-label-card.et-lote-desmarcado {
+        opacity: .55;
+    }
+
+    /* IMPRESSÃO */
+
+    @media print {
+
+        @page {
+            size: 100mm 50mm;
+            margin: 0;
+        }
+
+        html, body {
+            width: 100mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        .et-preview-area,
+        .et-preview-area * {
+            visibility: visible !important;
+        }
+
+        .et-preview-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100mm;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: white !important;
+            display: block !important;
+        }
+
+        .et-label-card.et-lote-desmarcado {
+            display: none !important;
+        }
+
+        .et-lote-selecao {
+            display: none !important;
+        }
+
+        .et-label-card {
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .et-label-caption {
+            display: none !important;
+        }
+
+        .et-etiqueta {
+            width: 100mm;
+            height: 50mm;
+            margin: 0 !important;
+            border: none !important;
+        }
+
+        .et-label-card:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+    }
+</style>
+
+
+<div class="et-page">
+
+    <button type="button" class="et-btn-voltar" onclick="history.back()">
+        &#8592; Voltar
+    </button>
+
+    <!-- CABEÇALHO -->
+
+    <div class="et-header">
+
+        <div>
+            <h2>Identificação de Produtos</h2>
+            <p>Gestão de lotes, validade e impressão de etiquetas</p>
+        </div>
+
+        <div class="et-header-icon">
+            ▦
+        </div>
+
+    </div>
+
+
+    <!-- CONSULTA DO PRODUTO -->
+
+    <div class="et-card">
+
+        <div class="et-section-title">
+            Consulta de produto
+        </div>
+
+        <div class="et-section-subtitle">
+            Informe o código cadastrado no OMIE para localizar seus lotes.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="et-search-row">
+
+                <div>
+                    <label class="et-label">
+                        Código do produto
+                    </label>
+
+                    <input
+                        type="text"
+                        name="codigo_produto"
+                        class="et-input"
+                        placeholder="Ex.: 703100525"
+                        value="{{ codigo_produto }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="et-btn">
+                    Consultar produto
+                </button>
+
+            </div>
+
+        </form>
+
+        {% if erro %}
+            <div class="et-alert">
+                {{ erro }}
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    {% if produtos %}
+
+        <!-- INDICADORES -->
+
+        <div class="et-stats">
+
+            <div class="et-stat">
+                <div class="et-stat-icon">▦</div>
+                <div>
+                    <div class="et-stat-label">
+                        ETIQUETAS ENCONTRADAS
+                    </div>
+                    <div class="et-stat-value">
+                        {{ produtos|length }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="et-stat">
+                <div class="et-stat-icon">✓</div>
+                <div>
+                    <div class="et-stat-label">
+                        STATUS DA CONSULTA
+                    </div>
+                    <div class="et-stat-value"
+                         style="font-size:15px;color:#16704e">
+                        Concluída
+                    </div>
+                </div>
+            </div>
+
+            <div class="et-stat">
+                <div class="et-stat-icon">▤</div>
+                <div>
+                    <div class="et-stat-label">
+                        FORMATO DA ETIQUETA
+                    </div>
+                    <div class="et-stat-value">
+                        100 × 50 mm
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- SELEÇÃO DO FORNECEDOR -->
+
+        <div class="et-card">
+
+            <div class="et-section-title">
+                Vincular fornecedor
+            </div>
+
+            <div class="et-section-subtitle">
+                Pesquise o fornecedor cadastrado no OMIE para identificar o produto.
+            </div>
+
+            <div class="et-fornecedor-container">
+
+                <label class="et-label">
+                    Nome ou razão social do fornecedor
+                </label>
+
+                <input
+                    type="text"
+                    id="fornecedor_busca"
+                    class="et-input"
+                    placeholder="Digite pelo menos 3 caracteres..."
+                    autocomplete="off"
+                >
+
+                <input
+                    type="hidden"
+                    id="fornecedor_codigo"
+                >
+
+                <div
+                    id="fornecedor_sugestoes"
+                    class="et-sugestoes"
+                ></div>
+
+                <div
+                    id="fornecedor_selecionado"
+                    class="et-fornecedor-confirmado"
+                >
+                    <strong>Fornecedor selecionado:</strong>
+
+                    <span id="fornecedor_nome_confirmado"></span>
+
+                    <button
+                        type="button"
+                        id="limpar_fornecedor"
+                        class="btn btn-sm btn-outline-secondary ms-2"
+                    >
+                        Alterar
+                    </button>
+                </div>
+
+                <div id="fornecedor_status"
+                     class="et-status-fornecedor">
+                    Nenhum fornecedor selecionado.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PRÉ-VISUALIZAÇÃO -->
+
+        <div class="et-card">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:15px;
+                flex-wrap:wrap;
+                margin-bottom:20px;
+            ">
+
+                <div>
+                    <div class="et-section-title">
+                        Pré-visualização das etiquetas
+                    </div>
+
+                    <div class="et-section-subtitle"
+                         style="margin-bottom:0">
+                        Confira os dados antes de enviar para impressão.
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    id="btn_imprimir"
+                    class="et-btn et-btn-print"
+                    disabled
+                >
+                    Imprimir etiquetas
+                </button>
+
+            </div>
+
+
+            <div class="et-preview-area">
+
+                {% for produto in produtos %}
+
+                    <div class="et-label-card">
+
+                        <label class="et-lote-selecao">
+                            <input type="checkbox" class="et-lote-checkbox" checked>
+                            <span>Selecionar lote {{ forloop.counter }} — {{ produto.cNumLote|default:"Sem lote" }}</span>
+                        </label>
+
+                        <div class="et-label-caption">
+                            ETIQUETA {{ forloop.counter }}
+                        </div>
+
+                        <div class="et-etiqueta">
+
+                            <!-- CABEÇALHO DA ETIQUETA -->
+
+                            <div class="et-etiqueta-header">
+
+                                <div class="et-marca">
+                                    VIESANO
+                                </div>
+
+                                <div class="et-familia">
+                                    {{ produto.descricao_familia }}
+                                </div>
+
+                            </div>
+
+
+                            <!-- PRODUTO -->
+
+                            <div class="et-descricao">
+                                {{ produto.descricao }}
+                            </div>
+
+                            <div class="et-codigo">
+                                CÓDIGO: {{ produto.codigo }}
+                            </div>
+
+
+                            <!-- LOTE E VALIDADE -->
+
+                            <div class="et-dados">
+
+                                <div>
+                                    <div class="et-campo-label">
+                                        NÚMERO DO LOTE
+                                    </div>
+
+                                    <div class="et-campo-valor">
+                                        {{ produto.cNumLote|default:"-" }}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="et-campo-label">
+                                        DATA DE VALIDADE
+                                    </div>
+
+                                    <div class="et-validade">
+
+                                        {% if produto.dDataValidade %}
+                                            {{ produto.dDataValidade|slice:"8:10" }}/{{ produto.dDataValidade|slice:"5:7" }}/{{ produto.dDataValidade|slice:"0:4" }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <!-- FORNECEDOR -->
+
+                            <div class="et-fornecedor-area">
+
+                                <div class="et-campo-label">
+                                    FORNECEDOR
+                                </div>
+
+                                <div class="et-fornecedor">
+                                    NÃO INFORMADO
+                                </div>
+
+                            </div>
+
+
+                            <!-- CÓDIGO DE BARRAS -->
+
+                            <div class="et-barcode">
+
+                                <svg
+                                    class="barcode"
+                                    data-codigo="{{ produto.codigo }}"
+                                ></svg>
+
+                            </div>
+
+
+                            <!-- RODAPÉ -->
+
+                            <div class="et-footer">
+                                <span>IDENTIFICAÇÃO DE PRODUTO</span>
+                                <span>VIESANO SUPLEMENTOS</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        {% if not erro %}
+
+            <div class="et-card et-empty">
+
+                <div style="font-size:32px;margin-bottom:12px">
+                    ▤
+                </div>
+
+                <strong>Nenhum produto consultado</strong>
+
+                <p>
+                    Informe um código de produto para iniciar a consulta.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<!-- BIBLIOTECA DE CÓDIGO DE BARRAS -->
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =====================================
+       CÓDIGO DE BARRAS
+    ===================================== */
+
+    document.querySelectorAll(".barcode").forEach(function (element) {
+
+        const codigo = element.dataset.codigo;
+
+        if (codigo && typeof JsBarcode !== "undefined") {
+
+            JsBarcode(element, codigo, {
+                format: "CODE128",
+                width: 1.5,
+                height: 32,
+                displayValue: true,
+                fontSize: 10,
+                margin: 0,
+                background: "#ffffff",
+                lineColor: "#000000"
+            });
+
+        }
+
+    });
+
+
+    /* =====================================
+       AUTOCOMPLETE DE FORNECEDORES
+    ===================================== */
+
+    const campo = document.getElementById("fornecedor_busca");
+
+    if (!campo) return;
+
+    const codigo = document.getElementById("fornecedor_codigo");
+
+    const sugestoes = document.getElementById("fornecedor_sugestoes");
+
+    const selecionado = document.getElementById("fornecedor_selecionado");
+
+    const nomeConfirmado = document.getElementById("fornecedor_nome_confirmado");
+
+    const statusFornecedor = document.getElementById("fornecedor_status");
+
+    const btnLimpar = document.getElementById("limpar_fornecedor");
+
+    const btnImprimir = document.getElementById("btn_imprimir");
+    const checkboxesLotes = document.querySelectorAll(".et-lote-checkbox");
+
+    function atualizarEstadoImpressao() {
+        const fornecedorSelecionado = Boolean(codigo.value);
+        const algumLoteSelecionado = Array.from(checkboxesLotes).some(
+            checkbox => checkbox.checked
+        );
+        btnImprimir.disabled = !(fornecedorSelecionado && algumLoteSelecionado);
+    }
+
+    checkboxesLotes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            const card = checkbox.closest(".et-label-card");
+            if (card) {
+                card.classList.toggle("et-lote-desmarcado", !checkbox.checked);
+            }
+            atualizarEstadoImpressao();
+        });
+
+        const card = checkbox.closest(".et-label-card");
+        if (card) {
+            card.classList.toggle("et-lote-desmarcado", !checkbox.checked);
+        }
+    });
+
+    const urlBusca = "{% url 'buscar_fornecedores' %}";
+
+    atualizarEstadoImpressao();
+
+    let timer = null;
+
+    let requisicaoAtual = 0;
+
+
+    function limparFornecedorSelecionado() {
+
+        codigo.value = "";
+
+        selecionado.style.display = "none";
+
+        atualizarEstadoImpressao();
+
+        document.querySelectorAll(".et-fornecedor").forEach(function (elemento) {
+            elemento.textContent = "NÃO INFORMADO";
+        });
+
+        statusFornecedor.textContent = "Nenhum fornecedor selecionado.";
+
+    }
+
+
+    function mostrarMensagem(mensagem) {
+
+        sugestoes.innerHTML = "";
+
+        const item = document.createElement("div");
+
+        item.style.padding = "12px";
+
+        item.style.fontSize = "12px";
+
+        item.style.color = "#778697";
+
+        item.textContent = mensagem;
+
+        sugestoes.appendChild(item);
+
+        sugestoes.style.display = "block";
+
+    }
+
+
+    campo.addEventListener("input", function () {
+
+        clearTimeout(timer);
+
+        // Invalida respostas de consultas anteriores
+        requisicaoAtual++;
+
+        limparFornecedorSelecionado();
+
+        const termo = campo.value.trim();
+
+        if (termo.length < 3) {
+
+            sugestoes.style.display = "none";
+
+            statusFornecedor.textContent =
+                "Digite pelo menos 3 caracteres para pesquisar.";
+
+            return;
+
+        }
+
+        mostrarMensagem("Pesquisando fornecedores no OMIE...");
+
+        const idRequisicao = requisicaoAtual;
+
+        timer = setTimeout(async function () {
+
+            try {
+
+                const response = await fetch(
+                    `${urlBusca}?q=${encodeURIComponent(termo)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Erro na consulta dos fornecedores.");
+                }
+
+                const fornecedores = await response.json();
+
+                // Ignora resposta de pesquisa antiga
+                if (idRequisicao !== requisicaoAtual) {
+                    return;
+                }
+
+                if (!Array.isArray(fornecedores)) {
+                    throw new Error(
+                        fornecedores.erro || "Resposta inválida do servidor."
+                    );
+                }
+
+                sugestoes.innerHTML = "";
+
+                if (fornecedores.length === 0) {
+
+                    mostrarMensagem("Nenhum fornecedor encontrado.");
+
+                    return;
+
+                }
+
+
+                fornecedores.forEach(function (fornecedor) {
+
+                    const item = document.createElement("div");
+
+                    item.className = "et-sugestao-item";
+
+
+                    const nome = document.createElement("div");
+
+                    nome.className = "et-sugestao-nome";
+
+                    nome.textContent = fornecedor.nome;
+
+
+                    const cnpj = document.createElement("div");
+
+                    cnpj.className = "et-sugestao-cnpj";
+
+                    cnpj.textContent = fornecedor.cnpj || "CNPJ não informado";
+
+
+                    item.appendChild(nome);
+
+                    item.appendChild(cnpj);
+
+
+                    item.addEventListener("click", function () {
+
+                        // Guarda o código interno do OMIE
+                        campo.value = fornecedor.nome;
+
+                        codigo.value = fornecedor.codigo;
+
+                        nomeConfirmado.textContent = fornecedor.nome;
+
+                        selecionado.style.display = "block";
+
+                        sugestoes.style.display = "none";
+
+
+                        // Atualiza todas as etiquetas
+                        document.querySelectorAll(".et-fornecedor").forEach(function (elemento) {
+
+                            elemento.textContent = fornecedor.nome;
+
+                        });
+
+
+                        atualizarEstadoImpressao();
+
+                        statusFornecedor.textContent =
+                            "Fornecedor vinculado. Código OMIE: " +
+                            fornecedor.codigo;
+
+                    });
+
+
+                    sugestoes.appendChild(item);
+
+                });
+
+                sugestoes.style.display = "block";
+
+            } catch (error) {
+
+                if (idRequisicao !== requisicaoAtual) {
+                    return;
+                }
+
+                mostrarMensagem("Erro ao consultar fornecedores.");
+
+                console.error("Erro no autocomplete:", error);
+
+            }
+
+        }, 400);
+
+    });
+
+
+    btnImprimir.addEventListener("click", function (event) {
+        const algumLoteSelecionado = Array.from(checkboxesLotes).some(
+            checkbox => checkbox.checked
+        );
+        if (!codigo.value || !algumLoteSelecionado) {
+            event.preventDefault();
+            alert("Selecione um fornecedor e pelo menos um lote.");
+            return;
+        }
+        window.print();
+    });
+
+    /* =====================================
+       ALTERAR FORNECEDOR
+    ===================================== */
+
+    btnLimpar.addEventListener("click", function () {
+
+        campo.value = "";
+
+        limparFornecedorSelecionado();
+
+        sugestoes.style.display = "none";
+
+        campo.focus();
+
+    });
+
+
+    /* =====================================
+       FECHAR SUGESTÕES
+    ===================================== */
+
+    document.addEventListener("click", function (event) {
+
+        if (
+            !campo.contains(event.target) &&
+            !sugestoes.contains(event.target)
+        ) {
+
+            sugestoes.style.display = "none";
+
+        }
+
+    });
+
+});
+</script>
+
+
