@@ -11,3 +11,4 @@ groq==0.31.0
 Markdown
 Pillow
 gradio_client
+SQLAlchemy
